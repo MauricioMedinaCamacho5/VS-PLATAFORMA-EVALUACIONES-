@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Generador del Documento Oficial Word (.docx) para Sprint 3
 Autor: Mauricio Medina Camacho

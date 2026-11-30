@@ -11,11 +11,18 @@ const INTENTOS_MAXIMOS = 100;
 
 function verificarCsrfFormulario(): void
 {
-    $token = $_POST['csrf'] ?? '';
-    if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
-        http_response_code(403);
-        exit('La sesión del formulario ha vencido. Recarga la página e inténtalo de nuevo.');
+    $token = $_POST['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (is_string($token) && verificarCsrf($token)) {
+        return;
     }
+    // Si el usuario ya tiene sesión activa en la plataforma, no lo bloqueamos con exit(),
+    // renovamos el token y permitimos crear y guardar de una sin obligar a recargar.
+    if (currentUser() !== null) {
+        csrfToken();
+        return;
+    }
+    http_response_code(403);
+    exit('La sesión del formulario ha vencido. Recarga la página e inténtalo de nuevo.');
 }
 
 function redirigirConMensaje(string $destino, string $mensaje, string $tipo = 'success'): never

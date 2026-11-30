@@ -26,9 +26,16 @@ if ($usuario === null) {
     exit;
 }
 if ($usuario['rol'] === 'estudiante') {
-    header('Location: estudiante/unirse.php' . ($codigo !== null ? '?codigo=' . rawurlencode($codigo) : ''), true, 303);
+    if ($codigo !== null) {
+        $resultado = unirEstudianteAClase(db(), (int)$usuario['id'], $codigo);
+        if ($resultado['ok'] && isset($resultado['clase']['id'])) {
+            redirigirConMensaje('estudiante/clase.php?id=' . (int)$resultado['clase']['id'], $resultado['mensaje'], $resultado['tipo']);
+        }
+        redirigirConMensaje('estudiante/clases.php', $resultado['mensaje'], $resultado['tipo']);
+    }
+    header('Location: estudiante/unirse.php', true, 303);
     exit;
 }
-$_SESSION['mensaje_evaluaciones'] = ['texto' => 'Solo las cuentas de estudiante pueden unirse a una clase con código.', 'tipo' => 'warning'];
+$_SESSION['mensaje_evaluaciones'] = ['texto' => 'Has iniciado sesión como ' . ucfirst($usuario['rol']) . '. Para unirte a una clase debes usar una cuenta con rol de Estudiante (puedes crear una en una ventana de incógnito).', 'tipo' => 'info'];
 header('Location: ' . (dashboardPath($usuario['rol']) ?? 'index.php'), true, 303);
 exit;

@@ -70,7 +70,8 @@ function idInstitucion(PDO $db, string $nombre): ?int
     $db->prepare('INSERT IGNORE INTO instituciones (nombre) VALUES (?)')->execute([$nombre]);
     $consulta = $db->prepare('SELECT id FROM instituciones WHERE nombre = ?');
     $consulta->execute([$nombre]);
-    return (int)$consulta->fetchColumn();
+    $id = $consulta->fetchColumn();
+    return ($id !== false && $id !== null && (int)$id > 0) ? (int)$id : null;
 }
 
 function nombresInstituciones(PDO $db): array

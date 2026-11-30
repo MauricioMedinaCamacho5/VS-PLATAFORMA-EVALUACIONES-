@@ -84,7 +84,17 @@ function csrfToken(): string
 
 function verificarCsrf(string $token): bool
 {
-    return is_string($token) && hash_equals(csrfToken(), $token);
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+    $actual = csrfToken();
+    if (hash_equals($actual, $token)) {
+        return true;
+    }
+    if (!empty($_SESSION['csrf_anterior']) && hash_equals($_SESSION['csrf_anterior'], $token)) {
+        return true;
+    }
+    return false;
 }
 
 function requireCsrf(): void

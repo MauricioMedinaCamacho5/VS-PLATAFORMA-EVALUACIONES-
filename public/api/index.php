@@ -10,7 +10,10 @@ function iniciarSesion(int $id, int $status): never
         throw new RuntimeException('No se pudo regenerar la sesión.');
     }
     $_SESSION['usuario_id'] = $id;
-    unset($_SESSION['csrf']);
+    if (!empty($_SESSION['csrf'])) {
+        $_SESSION['csrf_anterior'] = $_SESSION['csrf'];
+    }
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
     $user = currentUser();
     $panel = $user ? dashboardPath($user['rol']) : null;
     if ($panel === null) {
@@ -48,7 +51,48 @@ try {
         ]);
     }
 
-    if ($method !== 'POST' || !in_array($action, ['login', 'register', 'logout'], true)) {
+    // Consulta de clase o verificación de código mediante GET
+    if ($method === 'GET' && in_array($action, ['unirse', 'clase', 'verificar_codigo'], true)) {
+        $cod = normalizarCodigo($_GET['codigo'] ?? null);
+        if ($cod === null) {
+            respond(400, ['error' => 'Código no proporcionado o inválido. Debe tener 6 caracteres alfanuméricos.']);
+        }
+        $clase = claseActivaPorCodigo(db(), $cod);
+        if ($clase === null) {
+            respond(404, ['error' => 'Ese código no existe o el docente lo desactivó. Pídele uno nuevo.']);
+        }
+        respond(200, [
+            'ok' => true,
+            'clase' => [
+                'id' => (int)$clase['id'],
+                'nombre' => $clase['nombre'],
+                'docente' => $clase['docente'],
+                'institucion' => $clase['institucion'] ?? null,
+            ]
+        ]);
+    }
+
+    // Listado de clases del usuario activo mediante GET
+    if ($method === 'GET' && $action === 'clases') {
+        $user = currentUser();
+        if ($user === null) {
+            respond(401, ['error' => 'Debes iniciar sesión para consultar tus clases.']);
+        }
+        $db = db();
+        if ($user['rol'] === 'docente') {
+            $stmt = $db->prepare('SELECT id, nombre, color, codigo_union, codigo_activo FROM clases WHERE docente_id = ? ORDER BY creado_en DESC');
+            $stmt->execute([(int)$user['id']]);
+            respond(200, ['ok' => true, 'clases' => $stmt->fetchAll()]);
+        }
+        if ($user['rol'] === 'estudiante') {
+            $stmt = $db->prepare('SELECT c.id, c.nombre, c.color, u.nombre AS docente FROM clase_estudiantes ce JOIN clases c ON c.id = ce.clase_id JOIN usuarios u ON u.id = c.docente_id WHERE ce.estudiante_id = ? ORDER BY ce.unido_en DESC');
+            $stmt->execute([(int)$user['id']]);
+            respond(200, ['ok' => true, 'clases' => $stmt->fetchAll()]);
+        }
+        respond(200, ['ok' => true, 'clases' => []]);
+    }
+
+    if ($method !== 'POST' || !in_array($action, ['login', 'register', 'logout', 'unirse', 'unir'], true)) {
         respond(404, ['error' => 'Operación no encontrada.']);
     }
     requireCsrf();
@@ -64,6 +108,36 @@ try {
     if ($action === 'logout') {
         destroySession();
         respond(200, ['mensaje' => 'Sesión cerrada.']);
+    }
+
+    if ($action === 'unirse' || $action === 'unir') {
+        $user = currentUser();
+        $codRecibido = $input['codigo'] ?? $_POST['codigo'] ?? null;
+        $codNormalizado = normalizarCodigo($codRecibido);
+        if ($user === null) {
+            if ($codNormalizado !== null) {
+                guardarUnionPendiente($codNormalizado);
+            }
+            respond(401, [
+                'error' => 'Debes iniciar sesión con una cuenta de estudiante para unirte a una clase.',
+                'union_guardada' => ($codNormalizado !== null)
+            ]);
+        }
+        if ($user['rol'] !== 'estudiante') {
+            respond(403, ['error' => 'Solo las cuentas de estudiante pueden unirse a una clase con código.']);
+        }
+        if ($codNormalizado === null) {
+            respond(422, ['error' => 'Escribe un código de clase válido (6 caracteres alfanuméricos).']);
+        }
+        $resultado = unirEstudianteAClase(db(), (int)$user['id'], $codNormalizado);
+        if (!$resultado['ok']) {
+            respond(400, ['error' => $resultado['mensaje']]);
+        }
+        respond(200, [
+            'ok' => true,
+            'mensaje' => $resultado['mensaje'],
+            'clase' => $resultado['clase']
+        ]);
     }
 
     $email = $input['correo'] ?? null;
