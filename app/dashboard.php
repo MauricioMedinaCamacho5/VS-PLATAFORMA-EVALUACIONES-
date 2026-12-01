@@ -168,7 +168,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                     <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span><?= escapar($error) ?></span>
                 </div>
             <?php endif; ?>
-            <?php if (!empty($mensaje)): ?>
+            <?php if (!empty($mensaje) && is_string($mensaje)): ?>
                 <div class="alert alert-success d-flex align-items-center gap-2 mb-4" role="status">
                     <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span><?= escapar($mensaje) ?></span>
                 </div>
