@@ -25,6 +25,8 @@ require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR .
 require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'evaluaciones.php';
 require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'examen.php';
 require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'ia.php';
+require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'correo.php';
+require_once $baseDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'docentes.php';
 
 $totalTests = 0;
 $passedTests = 0;
@@ -73,6 +75,8 @@ ejecutarPrueba('1. Interfaces', 'Existencia de todas las interfaces clave del si
     $archivos = [
         'public/landing.php',
         'public/login.html',
+        'public/recuperar.php',
+        'public/restablecer.php',
         'public/admin/dashboard.php',
         'public/admin/clases.php',
         'public/admin/usuarios.php',
@@ -86,13 +90,15 @@ ejecutarPrueba('1. Interfaces', 'Existencia de todas las interfaces clave del si
         'public/docente/ia.php',
         'public/docente/ia_revision.php',
         'public/docente/resultados.php',
+        'public/docente/resultados_estudiante.php',
         'public/estudiante/dashboard.php',
         'public/estudiante/clases.php',
         'public/estudiante/evaluaciones.php',
         'public/estudiante/examen.php',
         'public/estudiante/resultado.php',
         'public/estudiante/resultados.php',
-        'public/estudiante/unirse.php'
+        'public/estudiante/unirse.php',
+        'public/assets/js/recuperacion.js'
     ];
     foreach ($archivos as $rel) {
         $ruta = $baseDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
@@ -122,6 +128,77 @@ ejecutarPrueba('2. API REST', 'Disponibilidad del endpoint central de API (publi
     afirmar(str_contains($contenido, "'login'"), 'El endpoint login no está implementado');
     afirmar(str_contains($contenido, "'register'"), 'El endpoint register no está implementado');
     afirmar(str_contains($contenido, "'logout'"), 'El endpoint logout no está implementado');
+});
+
+ejecutarPrueba('2. API REST', 'El registro docente público respeta el entorno configurado', function() {
+    global $config;
+    $configOriginal = $config;
+    try {
+        $config = ['environment' => 'development'];
+        afirmar(publicRegistrationRoles() === ['estudiante', 'docente'], 'El entorno local debe conservar el registro docente');
+
+        $config = [
+            'environment' => 'production',
+            'privacy_notice' => 'Aviso aprobado',
+            'allow_public_teacher_registration' => false,
+        ];
+        afirmar(publicRegistrationRoles() === ['estudiante'], 'Producción debe permitir registro público solo de estudiantes si no se habilitan solicitudes docentes');
+
+        $config['allow_teacher_applications'] = true;
+        afirmar(publicRegistrationRoles() === ['estudiante', 'docente'], 'Las solicitudes docentes requieren una habilitación explícita en producción');
+
+        $config['privacy_notice'] = '';
+        afirmar(publicRegistrationRoles() === [], 'Producción debe bloquear el registro si falta el aviso de privacidad');
+    } finally {
+        $config = $configOriginal;
+    }
+});
+
+ejecutarPrueba('2. API REST', 'Validación de solicitud docente y consentimiento informado', function() {
+    $valid = validarDatosSolicitudDocente([
+        'institucion' => 'INEM Julián Motta Salas',
+        'institucion_origen' => 'manual',
+        'confirmar_institucion_manual' => '1',
+        'pais' => 'Colombia',
+        'region' => 'Huila',
+        'ciudad' => 'Neiva',
+        'area_ensenanza' => 'Matemáticas',
+        'modo_verificacion' => 'institucion',
+        'acepta_datos_docente' => '1',
+    ]);
+    afirmar($valid['errors'] === [], 'Una solicitud institucional completa debe ser válida');
+    afirmar($valid['values']['institucion_origen'] === 'manual', 'La institución ingresada manualmente debe conservar su origen');
+
+    $invalid = validarDatosSolicitudDocente([
+        'institucion' => 'INEM',
+        'institucion_origen' => 'manual',
+        'pais' => 'Colombia',
+        'region' => 'Huila',
+        'ciudad' => 'Neiva',
+        'area_ensenanza' => 'Matemáticas',
+        'modo_verificacion' => 'institucion',
+    ]);
+    afirmar(isset($invalid['errors']['confirmar_institucion_manual']), 'El ingreso manual debe confirmarse');
+    afirmar(isset($invalid['errors']['acepta_datos_docente']), 'El consentimiento informado es obligatorio');
+});
+
+ejecutarPrueba('2. API REST', 'Tokens y tipos de institución no conceden privilegios', function() {
+    afirmar(urlTokenValido(str_repeat('a', 64)), 'El token de confirmación de 256 bits debe ser aceptado');
+    afirmar(!urlTokenValido(str_repeat('a', 63)), 'Un token incompleto debe ser rechazado');
+    afirmar(!in_array('administrador', publicRegistrationRoles(), true), 'El registro público nunca debe incluir el rol administrador');
+});
+
+ejecutarPrueba('2. API REST', 'La carga documental en producción permanece deshabilitada por defecto', function() {
+    global $config;
+    $configOriginal = $config;
+    try {
+        $config = ['environment' => 'production'];
+        afirmar(!cargasDocumentosDocentesHabilitadas(), 'Producción debe requerir una habilitación explícita del almacenamiento privado');
+        $config = ['environment' => 'development'];
+        afirmar(cargasDocumentosDocentesHabilitadas(), 'Desarrollo permite la carga cuando el servidor puede validar MIME');
+    } finally {
+        $config = $configOriginal;
+    }
 });
 
 ejecutarPrueba('2. API REST', 'Integración con cliente JS en login.html (app.js)', function() use ($baseDir) {
@@ -157,8 +234,70 @@ ejecutarPrueba('3. Validaciones', 'Validación de contraseña (mínimo 8 caracte
     afirmar(!password_verify('otraClave', $hash), 'Contraseña incorrecta rechazada');
 });
 
+ejecutarPrueba('3. Validaciones', 'Configuración de correo de recuperación valida la URL base', function() {
+    $envPath = tempnam(sys_get_temp_dir(), 'evaluaciones-smtp-');
+    afirmar($envPath !== false, 'No se pudo crear el .env temporal de prueba');
+    try {
+        $contenidoEnv = implode(PHP_EOL, [
+            'APP_URL="https://correo.example/plataforma"',
+            'SMTP_HOST=smtp.gmail.com',
+            'SMTP_PORT=587',
+            'SMTP_ENCRYPTION=tls',
+            'SMTP_USERNAME=remitente@gmail.com',
+            'SMTP_PASSWORD="abcd efgh ijkl mnop"',
+            'SMTP_FROM_ADDRESS=remitente@gmail.com',
+            'SMTP_FROM_NAME="Plataforma de Evaluaciones"',
+        ]);
+        afirmar(file_put_contents($envPath, $contenidoEnv) === strlen($contenidoEnv), 'No se pudo escribir el .env temporal de prueba');
+
+        $config = ['app_url' => 'https://evaluaciones.example/plataforma'];
+        $validada = configuracionCorreoRecuperacion($config, $envPath);
+        afirmar($validada['app_url'] === 'https://correo.example/plataforma', 'APP_URL debe prevalecer y conservar su ruta');
+        afirmar($validada['smtp']['host'] === 'smtp.gmail.com', 'Debe cargar el servidor SMTP desde .env');
+        afirmar($validada['smtp']['password'] === 'abcdefghijklmnop', 'Debe normalizar espacios de formato de la contraseña de aplicación de Gmail');
+
+        $configProduccion = ['environment' => 'production', 'app_url' => 'https://evaluaciones.example/plataforma'];
+        $urlHttp = str_replace('https://correo.example', 'http://correo.example', $contenidoEnv);
+        afirmar(file_put_contents($envPath, $urlHttp) === strlen($urlHttp), 'No se pudo escribir el .env temporal HTTP');
+        $httpRechazada = false;
+        try {
+            configuracionCorreoRecuperacion($configProduccion, $envPath);
+        } catch (RuntimeException) {
+            $httpRechazada = true;
+        }
+        afirmar($httpRechazada, 'Producción debe rechazar APP_URL HTTP para enlaces de recuperación');
+
+        afirmar(file_put_contents($envPath, $contenidoEnv) === strlen($contenidoEnv), 'No se pudo restaurar el .env temporal HTTPS');
+        $config['app_url'] .= '?destino=otro-dominio.example';
+        $contenidoEnv = str_replace(
+            'APP_URL="https://correo.example/plataforma"',
+            'APP_URL=',
+            $contenidoEnv
+        );
+        file_put_contents($envPath, $contenidoEnv);
+        $rechazada = false;
+        try {
+            configuracionCorreoRecuperacion($config, $envPath);
+        } catch (RuntimeException) {
+            $rechazada = true;
+        }
+        afirmar($rechazada, 'La URL base no debe aceptar parámetros que puedan alterar el enlace de recuperación');
+    } finally {
+        if (is_file($envPath)) {
+            unlink($envPath);
+        }
+    }
+});
+
 ejecutarPrueba('3. Validaciones', 'Validación estricta de correo electrónico RFC', function() {
-    $correosValidos = ['usuario@sena.edu.co', 'docente.eval@dominio.com', 'estudiante123@gmail.com'];
+    $correosValidos = [
+        'usuario@sena.edu.co',
+        'docente.eval@dominio.com',
+        'estudiante123@gmail.com',
+        'aprendiz@hotmail.com',
+        'docente@outlook.com',
+        'usuario@yahoo.com',
+    ];
     $correosInvalidos = ['invalido', 'usuario@', '@dominio.com', 'nombre con espacios@dominio.com'];
     
     foreach ($correosValidos as $c) {
@@ -174,6 +313,41 @@ ejecutarPrueba('3. Validaciones', 'Validación y protección CSRF con hash_equal
     afirmar(is_string($token) && strlen($token) >= 32, 'El token CSRF no tiene la entropía esperada');
     afirmar(hash_equals($token, $token), 'Validación positiva de token CSRF falló');
     afirmar(!hash_equals($token, 'token_invalido_malicioso'), 'Token CSRF falso no fue bloqueado');
+});
+
+ejecutarPrueba('3. Validaciones', 'Detección HTTPS directa y detrás del proxy de InfinityFree', function() {
+    afirmar(requestUsesHttps(['HTTPS' => 'on']), 'Debe detectar HTTPS nativo de Apache');
+    afirmar(requestUsesHttps(['HTTPS' => 'off', 'HTTP_X_FORWARDED_PROTO' => 'https']), 'Debe detectar HTTPS indicado por X-Forwarded-Proto');
+    afirmar(requestUsesHttps(['HTTP_CF_VISITOR' => '{"scheme":"https"}']), 'Debe detectar HTTPS indicado por CF-Visitor');
+    afirmar(!requestUsesHttps(['HTTPS' => 'off', 'HTTP_X_FORWARDED_PROTO' => 'http']), 'No debe tratar una solicitud HTTP como segura');
+    afirmar(sessionCookieSecure(['environment' => 'production'], ['HTTPS' => 'off']), 'La cookie de producción debe ser Secure incluso si el proxy no expone HTTPS a PHP');
+    afirmar(!sessionCookieSecure(['environment' => 'development'], ['HTTPS' => 'off']), 'La cookie local HTTP debe conservar el comportamiento de desarrollo');
+});
+
+ejecutarPrueba('3. Validaciones', 'Configuración de InfinityFree resuelta dentro de htdocs sin cambiar XAMPP', function() {
+    $documentRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR
+        . 'evaluaciones-infinityfree-' . bin2hex(random_bytes(6));
+    afirmar(mkdir($documentRoot), 'No se pudo crear el directorio temporal de prueba');
+    try {
+        $rutaProduccion = infinityFreeProductionConfigPath([
+            'HTTP_HOST' => 'evaluaedu.infy.click',
+            'DOCUMENT_ROOT' => $documentRoot,
+        ]);
+        afirmar(
+            $rutaProduccion === realpath($documentRoot) . DIRECTORY_SEPARATOR
+                . 'evaluaciones-config' . DIRECTORY_SEPARATOR . 'config.php',
+            'La configuración de producción debe resolverse dentro de htdocs'
+        );
+        afirmar(
+            infinityFreeProductionConfigPath([
+                'HTTP_HOST' => 'localhost',
+                'DOCUMENT_ROOT' => $documentRoot,
+            ]) === null,
+            'La ruta privada de InfinityFree no debe reemplazar la configuración local'
+        );
+    } finally {
+        rmdir($documentRoot);
+    }
 });
 
 ejecutarPrueba('3. Validaciones', 'Validación de tipos de preguntas y límites de puntaje', function() {
@@ -248,7 +422,7 @@ ejecutarPrueba('5. Integración', 'Integridad estructural de la base de datos (c
         $tablasRequeridas = [
             'roles', 'usuarios', 'instituciones', 'clases', 'clase_estudiantes',
             'evaluaciones', 'evaluacion_clases', 'preguntas', 'opciones',
-            'intentos', 'respuestas', 'banco_preguntas', 'auditoria'
+            'intentos', 'respuestas', 'banco_preguntas', 'recuperacion_password', 'auditoria'
         ];
         $tablasExistentes = $db->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
         

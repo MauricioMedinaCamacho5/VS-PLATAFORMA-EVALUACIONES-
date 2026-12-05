@@ -13,6 +13,15 @@ function requerirRol(string $rol): array
         http_response_code(503);
         exit('No se pudo verificar el acceso. Inténtalo más tarde.');
     }
+    $solicitudNoAprobada = $usuario !== null && $usuario['rol'] === 'solicitante_docente';
+    if ($solicitudNoAprobada && $rol === 'estudiante') {
+        header('Location: ../docente/solicitud.php', true, 303);
+        exit;
+    }
+    if ($solicitudNoAprobada && $rol === 'docente') {
+        header('Location: solicitud.php', true, 303);
+        exit;
+    }
     if ($usuario === null || $usuario['rol'] !== $rol) {
         $_SESSION['mensaje_acceso'] = $usuario === null
             ? 'Inicia sesión con una cuenta autorizada para acceder.'
@@ -22,4 +31,25 @@ function requerirRol(string $rol): array
         exit;
     }
     return $usuario;
+}
+
+function requerirSolicitudDocente(): array
+{
+    header('Cache-Control: no-store, private');
+    try {
+        $usuario = currentUser();
+    } catch (Throwable $exception) {
+        error_log('Error al verificar el acceso a la solicitud docente: ' . $exception);
+        http_response_code(503);
+        exit('No se pudo verificar el acceso. Inténtalo más tarde.');
+    }
+    if ($usuario === null) {
+        header('Location: ../login.html', true, 303);
+        exit;
+    }
+    if ($usuario['rol'] === 'solicitante_docente') {
+        return $usuario;
+    }
+    header('Location: ' . (dashboardPath($usuario) ?? '../login.html'), true, 303);
+    exit;
 }

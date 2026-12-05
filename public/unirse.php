@@ -37,5 +37,5 @@ if ($usuario['rol'] === 'estudiante') {
     exit;
 }
 $_SESSION['mensaje_evaluaciones'] = ['texto' => 'Has iniciado sesión como ' . ucfirst($usuario['rol']) . '. Para unirte a una clase debes usar una cuenta con rol de Estudiante (puedes crear una en una ventana de incógnito).', 'tipo' => 'info'];
-header('Location: ' . (dashboardPath($usuario['rol']) ?? 'index.php'), true, 303);
+header('Location: ' . (dashboardPath($usuario) ?? 'index.php'), true, 303);
 exit;

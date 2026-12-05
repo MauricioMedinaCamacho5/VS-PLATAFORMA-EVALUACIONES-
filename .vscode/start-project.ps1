@@ -1,19 +1,5 @@
 $ErrorActionPreference = 'Stop'
 
-$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$documentRoot = Join-Path $projectRoot 'public'
-$php = 'C:\xampp\php\php.exe'
-
-if (-not (Test-Path $php)) {
-    $phpCommand = Get-Command php.exe -ErrorAction SilentlyContinue
-    if ($phpCommand) {
-        $php = $phpCommand.Source
-    }
-    else {
-        throw 'No se encontro PHP. Instala XAMPP en C:\xampp o agrega php.exe al PATH.'
-    }
-}
-
 $chromeCandidates = @(
     (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
     (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
@@ -31,59 +17,29 @@ if (-not $chrome) {
     throw 'No se encontro Google Chrome en las ubicaciones habituales.'
 }
 
-$address = '127.0.0.1'
-$port = 8000
-$url = "http://${address}:${port}/"
-$probe = New-Object System.Net.Sockets.TcpClient
-try {
-    $probe.Connect($address, $port)
-    throw "El puerto $port ya esta ocupado. Cierra el servidor que lo usa e intentalo de nuevo."
+$url = 'http://localhost/'
+foreach ($port in @(80, 3306)) {
+    $probe = New-Object System.Net.Sockets.TcpClient
+    try {
+        $probe.Connect('127.0.0.1', $port)
+    }
+    catch [System.Net.Sockets.SocketException] {
+        throw "El puerto $port no responde. Inicia Apache y MySQL desde XAMPP Control Panel."
+    }
+    finally {
+        $probe.Dispose()
+    }
 }
-catch [System.Net.Sockets.SocketException] {
-}
-finally {
-    $probe.Dispose()
-}
-
-$server = Start-Process -FilePath $php `
-    -ArgumentList @('-S', "${address}:$port", '-t', "`"$documentRoot`"") `
-    -WorkingDirectory $projectRoot `
-    -NoNewWindow `
-    -PassThru
 
 try {
-    $deadline = (Get-Date).AddSeconds(15)
-    $ready = $false
-
-    while ((Get-Date) -lt $deadline) {
-        if ($server.HasExited) {
-            throw "El servidor PHP termino inesperadamente (codigo $($server.ExitCode))."
-        }
-
-        $probe = New-Object System.Net.Sockets.TcpClient
-        try {
-            $probe.Connect($address, $port)
-            $ready = $true
-            break
-        }
-        catch [System.Net.Sockets.SocketException] {
-            Start-Sleep -Milliseconds 250
-        }
-        finally {
-            $probe.Dispose()
-        }
-    }
-
-    if (-not $ready) {
-        throw "El servidor PHP no respondio en $url dentro de 15 segundos."
-    }
-
-    Start-Process -FilePath $chrome -ArgumentList $url
-    Write-Host "Proyecto abierto en Chrome: $url"
-    Wait-Process -Id $server.Id
-}
-finally {
-    if (-not $server.HasExited) {
-        Stop-Process -Id $server.Id
+    $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 15
+    if ([int]$response.StatusCode -lt 200 -or [int]$response.StatusCode -ge 400) {
+        throw "Apache respondio con HTTP $([int]$response.StatusCode) en $url."
     }
 }
+catch {
+    throw "No se pudo abrir $url. Verifica que Apache y MySQL esten iniciados en XAMPP. $($_.Exception.Message)"
+}
+
+Start-Process -FilePath $chrome -ArgumentList $url
+Write-Host "Proyecto abierto en Chrome desde Apache: $url"

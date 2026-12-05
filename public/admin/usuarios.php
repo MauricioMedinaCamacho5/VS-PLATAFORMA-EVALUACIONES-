@@ -65,7 +65,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $puedeCambiar = false;
                 }
             }
-            if (!$puedeCambiar) {
+            $solicitudAprobada = true;
+            if ($rol === 'docente' && $cuenta !== false) {
+                $solicitudAprobada = $conexion->prepare(
+                    "SELECT 1 FROM solicitudes_docentes WHERE usuario_id = ? AND estado = 'aprobada'"
+                );
+                $solicitudAprobada->execute([$id]);
+                $solicitudAprobada = $solicitudAprobada->fetchColumn() !== false;
+            }
+            if (!$solicitudAprobada) {
+                $mensaje = 'Solo se puede asignar el rol docente después de aprobar su solicitud.';
+            } elseif (!$puedeCambiar) {
                 $mensaje = 'No se puede cambiar el rol del último administrador activo.';
             } else {
                 $actualizar = $conexion->prepare('UPDATE usuarios SET rol_id = ? WHERE id = ?');

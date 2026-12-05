@@ -22,12 +22,19 @@ function iniciales(string $nombre): string
 }
 
 $seccion = $seccion ?? (isset($usuarios) ? 'usuarios' : 'inicio');
+$solicitudesDocentesPendientes = 0;
+if ($usuario['rol'] === 'administrador') {
+    $solicitudesDocentesPendientes = (int)db()->query(
+        "SELECT COUNT(*) FROM solicitudes_docentes WHERE estado = 'pendiente'"
+    )->fetchColumn();
+}
 
 // [clave, enlace, texto, ícono de Bootstrap Icons, ícono activo opcional (por defecto «-fill»)]
 $enlacesMenu = match ($usuario['rol']) {
     'administrador' => [
         ['inicio', 'dashboard.php', 'Inicio', 'bi-house-door'],
         ['usuarios', 'usuarios.php', 'Gestionar roles', 'bi-people'],
+        ['solicitudes_docentes', 'solicitudes_docentes.php', 'Solicitudes docentes', 'bi-bell'],
         ['clases', 'clases.php', 'Clases', 'bi-easel'],
     ],
     'docente' => [
@@ -38,6 +45,9 @@ $enlacesMenu = match ($usuario['rol']) {
         ['banco', 'banco.php', 'Banco de preguntas', 'bi-file-earmark-text'],
         ['resultados', 'resultados.php', 'Resultados', 'bi-bar-chart-line'],
     ],
+    'solicitante_docente' => [
+        ['solicitud_docente', 'solicitud.php', 'Estado de solicitud', 'bi-clipboard-check'],
+    ],
     default => [
         ['inicio', 'dashboard.php', 'Inicio', 'bi-house-door'],
         ['clases', 'clases.php', 'Mis clases', 'bi-easel'],
@@ -45,7 +55,12 @@ $enlacesMenu = match ($usuario['rol']) {
         ['resultados', 'resultados.php', 'Mis resultados', 'bi-bar-chart-line'],
     ],
 };
-$nombresRol = ['administrador' => 'Administrador', 'docente' => 'Docente', 'estudiante' => 'Estudiante'];
+$nombresRol = [
+    'administrador' => 'Administrador',
+    'docente' => 'Docente',
+    'estudiante' => 'Estudiante',
+    'solicitante_docente' => 'Docente en verificación',
+];
 $rolVisible = $nombresRol[$usuario['rol']] ?? ucfirst($usuario['rol']);
 
 // Saludo y fecha iniciales (hora de Colombia); panel.js los ajusta a la hora del equipo del usuario.
@@ -72,9 +87,10 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="../assets/css/estilos.css" rel="stylesheet">
+    <link href="../assets/css/estilos.css?v=evaluaedu-docente-20261204" rel="stylesheet">
     <script src="../assets/js/panel.js" defer></script>
     <script src="../assets/js/confirmacion.js" defer></script>
+    <script src="../assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
     <?php foreach ($scripts ?? [] as $script): ?>
         <script src="<?= escapar($script) ?>" defer></script>
     <?php endforeach; ?>
@@ -98,6 +114,9 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                 <a class="menu-link<?= $seccion === $menuClave ? ' active' : '' ?>"<?= $seccion === $menuClave ? ' aria-current="page"' : '' ?> href="<?= escapar($menuEnlace) ?>">
                     <i class="bi <?= escapar($seccion === $menuClave ? $menuIconoActivo : $menuIcono) ?>" aria-hidden="true"></i>
                     <span><?= escapar($menuTexto) ?></span>
+                    <?php if ($menuClave === 'solicitudes_docentes' && $solicitudesDocentesPendientes > 0): ?>
+                        <span class="notification-badge" aria-label="<?= $solicitudesDocentesPendientes ?> solicitudes pendientes"><?= $solicitudesDocentesPendientes > 99 ? '99+' : $solicitudesDocentesPendientes ?></span>
+                    <?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </nav>
@@ -106,7 +125,11 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
             <span class="avatar" aria-hidden="true"><?= escapar(iniciales($usuario['nombre'])) ?></span>
             <span class="sidebar-user-info">
                 <span class="sidebar-user-name"><?= escapar($usuario['nombre']) ?></span>
-                <span class="sidebar-user-role"><?= escapar($rolVisible) ?></span>
+                <span class="sidebar-user-role"><?= escapar($rolVisible) ?>
+                    <?php if ($usuario['rol'] === 'docente' && (int)($usuario['docente_verificado'] ?? 0) === 1): ?>
+                        <span class="verified-teacher-badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verificado</span>
+                    <?php endif; ?>
+                </span>
             </span>
         </a>
     </aside>

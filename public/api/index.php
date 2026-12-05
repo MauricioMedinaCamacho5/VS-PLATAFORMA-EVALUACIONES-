@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'bootstrap.php';
 require_once dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'clases.php';
+require_once dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'correo.php';
+require_once dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'docentes.php';
 
 function iniciarSesion(int $id, int $status): never
 {
@@ -15,7 +17,7 @@ function iniciarSesion(int $id, int $status): never
     }
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     $user = currentUser();
-    $panel = $user ? dashboardPath($user['rol']) : null;
+    $panel = $user ? dashboardPath($user) : null;
     if ($panel === null) {
         destroySession();
         respond(403, ['error' => 'Tu cuenta no tiene un rol válido. Contacta al administrador.']);
@@ -45,7 +47,9 @@ try {
             ],
             'csrf' => csrfToken(),
             'usuario' => $user,
-            'panel' => $user ? dashboardPath($user['rol']) : null,
+            'panel' => $user ? dashboardPath($user) : null,
+            'registro_roles' => publicRegistrationRoles(),
+            'carga_documentos_docentes' => cargasDocumentosDocentesHabilitadas(),
             'mensaje' => $message,
             'aviso_privacidad' => $avisoTexto,
         ]);
@@ -92,7 +96,9 @@ try {
         respond(200, ['ok' => true, 'clases' => []]);
     }
 
-    if ($method !== 'POST' || !in_array($action, ['login', 'register', 'logout', 'unirse', 'unir'], true)) {
+    if ($method !== 'POST' || !in_array($action, [
+        'login', 'register', 'logout', 'unirse', 'unir', 'request_password_reset', 'reset_password',
+    ], true)) {
         respond(404, ['error' => 'Operación no encontrada.']);
     }
     requireCsrf();
@@ -140,6 +146,130 @@ try {
         ]);
     }
 
+    if ($action === 'request_password_reset') {
+        $correo = $input['correo'] ?? null;
+        if (!is_string($correo) || strlen(trim($correo)) > 254 || !filter_var(trim($correo), FILTER_VALIDATE_EMAIL)) {
+            respond(422, ['error' => 'Escribe un correo electrónico válido.']);
+        }
+        try {
+            $configRecuperacion = configuracionCorreoRecuperacion($config, $envPath);
+        } catch (RuntimeException $exception) {
+            error_log('Recuperación de contraseña no configurada: ' . $exception->getMessage());
+            respond(503, ['error' => 'La recuperación por correo aún no está configurada. Contacta al administrador.']);
+        }
+
+        $ahora = time();
+        $ultimaSolicitud = (int)($_SESSION['recuperacion_ultima_solicitud'] ?? 0);
+        if ($ahora - $ultimaSolicitud < 60) {
+            respond(429, ['error' => 'Espera un minuto antes de solicitar otro enlace.']);
+        }
+        $_SESSION['recuperacion_ultima_solicitud'] = $ahora;
+
+        $correo = mb_strtolower(trim($correo), 'UTF-8');
+        $db = db();
+        $query = $db->prepare('SELECT id, nombre, correo FROM usuarios WHERE correo = ? AND activo = 1');
+        $query->execute([$correo]);
+        $usuario = $query->fetch();
+        if ($usuario !== false) {
+            $query = $db->prepare(
+                'SELECT COUNT(*) FROM recuperacion_password
+                 WHERE usuario_id = ? AND creado_en >= DATE_SUB(NOW(), INTERVAL 1 HOUR)'
+            );
+            $query->execute([(int)$usuario['id']]);
+            if ((int)$query->fetchColumn() < 3) {
+                $token = bin2hex(random_bytes(32));
+                $tokenHash = hash('sha256', $token);
+                $db->beginTransaction();
+                try {
+                    $db->prepare(
+                        'UPDATE recuperacion_password SET usado_en = NOW()
+                         WHERE usuario_id = ? AND usado_en IS NULL'
+                    )->execute([(int)$usuario['id']]);
+                    $db->prepare(
+                        'INSERT INTO recuperacion_password (usuario_id, token_hash, expira_en)
+                         VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))'
+                    )->execute([(int)$usuario['id'], $tokenHash]);
+                    $db->commit();
+                } catch (Throwable $exception) {
+                    if ($db->inTransaction()) {
+                        $db->rollBack();
+                    }
+                    throw $exception;
+                }
+
+                $enlace = $configRecuperacion['app_url'] . '/restablecer.php#token=' . rawurlencode($token);
+                try {
+                    enviarCorreoRecuperacion(
+                        $configRecuperacion['smtp'],
+                        (string)$usuario['correo'],
+                        (string)$usuario['nombre'],
+                        $enlace
+                    );
+                } catch (Throwable $exception) {
+                    error_log('No se pudo enviar el correo de recuperación: ' . $exception->getMessage());
+                    $db->prepare(
+                        'UPDATE recuperacion_password SET usado_en = NOW()
+                         WHERE token_hash = ? AND usado_en IS NULL'
+                    )->execute([$tokenHash]);
+                }
+            }
+        }
+        respond(200, [
+            'mensaje' => 'Si el correo está asociado a una cuenta activa, recibirás instrucciones para recuperar la contraseña.',
+        ]);
+    }
+
+    if ($action === 'reset_password') {
+        $token = $input['token'] ?? null;
+        $password = $input['password'] ?? null;
+        $confirmacion = $input['confirmacion'] ?? null;
+        if (!is_string($token) || preg_match('/\A[a-f0-9]{64}\z/', $token) !== 1) {
+            respond(400, ['error' => 'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.']);
+        }
+        if (!is_string($password) || !mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8) {
+            respond(422, ['error' => 'La contraseña debe tener al menos 8 caracteres.']);
+        }
+        if (strlen($password) > 72) {
+            respond(422, ['error' => 'La contraseña es demasiado larga (máximo 72 bytes).']);
+        }
+        if (!is_string($confirmacion) || !hash_equals($password, $confirmacion)) {
+            respond(422, ['error' => 'Las contraseñas no coinciden.']);
+        }
+
+        $db = db();
+        $db->beginTransaction();
+        try {
+            $query = $db->prepare(
+                'SELECT rp.id, rp.usuario_id
+                 FROM recuperacion_password rp
+                 JOIN usuarios u ON u.id = rp.usuario_id AND u.activo = 1
+                 WHERE rp.token_hash = ? AND rp.usado_en IS NULL AND rp.expira_en > NOW()
+                 FOR UPDATE'
+            );
+            $query->execute([hash('sha256', $token)]);
+            $solicitud = $query->fetch();
+            if ($solicitud === false) {
+                $db->rollBack();
+                respond(400, ['error' => 'El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.']);
+            }
+
+            $usuarioId = (int)$solicitud['usuario_id'];
+            $db->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ? AND activo = 1')
+                ->execute([password_hash($password, PASSWORD_DEFAULT), $usuarioId]);
+            $db->prepare(
+                'UPDATE recuperacion_password SET usado_en = NOW()
+                 WHERE usuario_id = ? AND usado_en IS NULL'
+            )->execute([$usuarioId]);
+            $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+        respond(200, ['mensaje' => 'La contraseña se actualizó. Ya puedes iniciar sesión.']);
+    }
+
     $email = $input['correo'] ?? null;
     $password = $input['password'] ?? null;
     $emailValido = is_string($email) && strlen(trim($email)) <= 254 && filter_var(trim($email), FILTER_VALIDATE_EMAIL);
@@ -167,6 +297,10 @@ try {
         }
         if ((int)$user['activo'] !== 1) {
             respond(403, ['error' => 'Tu usuario está desactivado. Contacta al administrador.']);
+        }
+        $solicitudDocente = cargarSolicitudDocente(db(), (int)$user['id']);
+        if (is_array($solicitudDocente) && $solicitudDocente['estado'] === 'correo_pendiente') {
+            respond(403, ['error' => 'Confirma tu correo para continuar con la solicitud docente.']);
         }
         $esAdmin = $user['rol'] === 'administrador';
         if ($portal === 'admin' && !$esAdmin) {
@@ -196,8 +330,11 @@ try {
     } elseif (!$emailValido) {
         $errores['correo'] = 'Escribe un correo válido, por ejemplo nombre@dominio.com.';
     }
-    if (!is_string($role) || !in_array($role, ['estudiante', 'docente'], true)) {
-        $errores['rol'] = 'Selecciona si eres estudiante o docente.';
+    if (!is_string($role) || !in_array($role, publicRegistrationRoles(), true)) {
+        $errores['rol'] = 'Selecciona un rol público disponible.';
+    }
+    if ($role === 'docente') {
+        respond(422, ['error' => 'Las cuentas docentes requieren verificación y aprobación. Completa la solicitud docente.']);
     }
     if (!is_string($password) || $password === '') {
         $errores['password'] = 'Escribe una contraseña.';

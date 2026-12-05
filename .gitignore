@@ -1,5 +1,9 @@
 /vendor/
 /config.php
 /.env
+/.env.*
+!/.env.example
+!/.env.production.example
 *.log
 /config/config.php
+/dist/

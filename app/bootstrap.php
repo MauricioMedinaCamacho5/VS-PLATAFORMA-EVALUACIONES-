@@ -3,9 +3,59 @@ declare(strict_types=1);
 
 date_default_timezone_set('America/Bogota');
 
+function infinityFreeProductionConfigPath(array $server): ?string
+{
+    $httpHost = $server['HTTP_HOST'] ?? null;
+    $host = is_string($httpHost) ? parse_url('http://' . $httpHost, PHP_URL_HOST) : null;
+    $documentRoot = $server['DOCUMENT_ROOT'] ?? null;
+    if (!is_string($host)
+        || strtolower($host) !== 'evaluaedu.infy.click'
+        || !is_string($documentRoot)
+        || $documentRoot === '') {
+        return null;
+    }
+
+    $resolvedDocumentRoot = realpath($documentRoot);
+    if ($resolvedDocumentRoot === false) {
+        return null;
+    }
+
+    return $resolvedDocumentRoot . DIRECTORY_SEPARATOR . 'evaluaciones-config'
+        . DIRECTORY_SEPARATOR . 'config.php';
+}
+
 $configPath = getenv('EVALUACIONES_CONFIG');
 if ($configPath === false || $configPath === '') {
-    $configPath = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'evaluaciones-config' . DIRECTORY_SEPARATOR . 'config.php';
+    $productionConfigPath = infinityFreeProductionConfigPath($_SERVER);
+    if ($productionConfigPath !== null) {
+        $configPath = $productionConfigPath;
+    } else {
+        $xamppConfigPath = 'C:' . DIRECTORY_SEPARATOR . 'xampp' . DIRECTORY_SEPARATOR
+            . 'evaluaciones-config' . DIRECTORY_SEPARATOR . 'config.php';
+        $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        $configCandidates = [$xamppConfigPath];
+        if ($documentRoot !== false) {
+            $configCandidates[] = dirname($documentRoot) . DIRECTORY_SEPARATOR
+                . 'evaluaciones-config' . DIRECTORY_SEPARATOR . 'config.php';
+        }
+        $configCandidates[] = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR
+            . 'evaluaciones-config' . DIRECTORY_SEPARATOR . 'config.php';
+        $configPath = $configCandidates[0];
+        foreach ($configCandidates as $candidate) {
+            if (is_file($candidate)) {
+                $configPath = $candidate;
+                break;
+            }
+        }
+    }
+}
+$envPath = getenv('EVALUACIONES_ENV');
+if ($envPath === false || $envPath === '') {
+    $envPath = dirname($configPath) . DIRECTORY_SEPARATOR . '.env';
+}
+$privateConfigDirectory = dirname($configPath);
+if (is_dir($privateConfigDirectory) && is_writable($privateConfigDirectory)) {
+    ini_set('error_log', $privateConfigDirectory . DIRECTORY_SEPARATOR . 'php_errors.log');
 }
 if (!is_file($configPath)) {
     error_log('Falta el archivo de configuración de evaluaciones.');
@@ -38,11 +88,40 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 session_set_cookie_params([
     'httponly' => true,
-    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure' => sessionCookieSecure($config, $_SERVER),
     'samesite' => 'Lax',
     'path' => '/',
 ]);
 session_start();
+
+function requestUsesHttps(array $server): bool
+{
+    $https = $server['HTTPS'] ?? null;
+    if (is_string($https) && $https !== '' && strtolower($https) !== 'off') {
+        return true;
+    }
+
+    $forwardedProtocol = $server['HTTP_X_FORWARDED_PROTO'] ?? null;
+    if (is_string($forwardedProtocol)
+        && strtolower(trim(explode(',', $forwardedProtocol)[0])) === 'https') {
+        return true;
+    }
+
+    $proxyVisitor = $server['HTTP_CF_VISITOR'] ?? null;
+    if (is_string($proxyVisitor)) {
+        $visitor = json_decode($proxyVisitor, true);
+        return is_array($visitor) && ($visitor['scheme'] ?? null) === 'https';
+    }
+
+    return false;
+}
+
+function sessionCookieSecure(array $config, array $server): bool
+{
+    $environment = $config['environment'] ?? null;
+    $isProduction = is_string($environment) && strtolower(trim($environment)) === 'production';
+    return $isProduction || requestUsesHttps($server);
+}
 
 function db(): PDO
 {
@@ -105,14 +184,29 @@ function requireCsrf(): void
     }
 }
 
-function dashboardPath(string $role): ?string
+function dashboardPath(string|array $user): ?string
 {
+    $role = is_array($user) ? (string)($user['rol'] ?? '') : $user;
     return match ($role) {
         'administrador' => 'admin/dashboard.php',
         'docente' => 'docente/dashboard.php',
         'estudiante' => 'estudiante/dashboard.php',
+        'solicitante_docente' => 'docente/solicitud.php',
         default => null,
     };
+}
+
+function publicRegistrationRoles(): array
+{
+    global $config;
+    $environment = $config['environment'] ?? 'development';
+    $isProduction = is_string($environment) && strtolower(trim($environment)) === 'production';
+    $notice = $config['privacy_notice'] ?? null;
+    if ($isProduction && (!is_string($notice) || trim($notice) === '')) {
+        return [];
+    }
+    $allowApplications = $config['allow_teacher_applications'] ?? !$isProduction;
+    return $allowApplications === true ? ['estudiante', 'docente'] : ['estudiante'];
 }
 
 function destroySession(): void
@@ -138,8 +232,13 @@ function currentUser(): ?array
         return null;
     }
     $query = db()->prepare(
-        'SELECT u.id, u.nombre, u.correo, r.nombre AS rol
+        'SELECT u.id, u.nombre, u.correo,
+                CASE WHEN r.nombre = \'estudiante\' AND s.estado IS NOT NULL AND s.estado <> \'aprobada\'
+                     THEN \'solicitante_docente\' ELSE r.nombre END AS rol,
+                s.estado AS solicitud_docente_estado,
+                CASE WHEN r.nombre = \'docente\' AND s.estado = \'aprobada\' THEN 1 ELSE 0 END AS docente_verificado
          FROM usuarios u JOIN roles r ON r.id = u.rol_id
+         LEFT JOIN solicitudes_docentes s ON s.usuario_id = u.id
          WHERE u.id = ? AND u.activo = 1'
     );
     $query->execute([$_SESSION['usuario_id']]);

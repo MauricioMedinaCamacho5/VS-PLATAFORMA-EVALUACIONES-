@@ -94,13 +94,18 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
                                 <strong><?= escapar($estudiante['nombre']) ?><?= (int)$estudiante['activo'] === 1 ? '' : ' (desactivado)' ?></strong>
                                 <small><?= escapar($estudiante['correo']) ?> · desde <?= escapar(formatoFecha($estudiante['unido_en'])) ?></small>
                             </span>
-                            <form method="post" action="clase.php" data-confirmar="¿Sacar a <?= escapar($estudiante['nombre']) ?> de la clase? Dejará de ver sus evaluaciones.">
-                                <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= $idClase ?>">
-                                <input type="hidden" name="estudiante_id" value="<?= (int)$estudiante['id'] ?>">
-                                <button class="btn btn-sm btn-outline-danger" name="accion" value="sacar" type="submit" aria-label="Sacar a <?= escapar($estudiante['nombre']) ?>">
-                                    <i class="bi bi-person-dash" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Sacar</span>
-                                </button>
-                            </form>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-outline-primary" href="resultados_estudiante.php?clase=<?= $idClase ?>&amp;estudiante=<?= (int)$estudiante['id'] ?>">
+                                    <i class="bi bi-clipboard-data me-1" aria-hidden="true"></i>Ver notas
+                                </a>
+                                <form method="post" action="clase.php" data-confirmar="¿Sacar a <?= escapar($estudiante['nombre']) ?> de la clase? Dejará de ver sus evaluaciones.">
+                                    <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= $idClase ?>">
+                                    <input type="hidden" name="estudiante_id" value="<?= (int)$estudiante['id'] ?>">
+                                    <button class="btn btn-sm btn-outline-danger" name="accion" value="sacar" type="submit" aria-label="Sacar a <?= escapar($estudiante['nombre']) ?>">
+                                        <i class="bi bi-person-dash" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Sacar</span>
+                                    </button>
+                                </form>
+                            </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>

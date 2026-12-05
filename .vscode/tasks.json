@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Iniciar proyecto y abrir en Chrome",
+      "label": "Abrir proyecto de XAMPP en Chrome",
       "type": "process",
       "command": "powershell.exe",
       "args": [
