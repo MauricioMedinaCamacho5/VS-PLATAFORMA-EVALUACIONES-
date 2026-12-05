@@ -13,13 +13,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/estilos.css?v=evaluaedu-docente-20261204" rel="stylesheet">
+    <link href="assets/css/estilos.css?v=evaluaedu-diseno-20261205-v3" rel="stylesheet">
     <script src="assets/js/auth-ui.js" defer></script>
-    <script src="assets/app.js?v=b39aa4bc" defer></script>
-    <script src="assets/js/solicitudes-docentes.js?v=docente-aprobacion-20261204-v2" defer></script>
+    <script src="assets/app.js?v=evaluaedu-registro-v4" defer></script>
+    <script src="assets/js/solicitudes-docentes.js?v=evaluaedu-registro-v4" defer></script>
     <script src="assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
 </head>
-<body>
+<body class="auth-page">
 <main class="auth">
     <section class="auth-hero" aria-labelledby="welcome-title">
         <a class="auth-brand" href="index.php" aria-label="Evaluaciones en línea, inicio">
@@ -80,18 +80,33 @@
                         <input class="form-control" id="register-email" name="correo" type="email" placeholder="tu@correo.com" maxlength="254" required autocomplete="email" aria-describedby="error-correo">
                         <p class="field-error" id="error-correo" hidden></p>
 
-                        <label class="form-label" for="register-role">Soy</label>
+                        <label class="form-label" for="register-role">Tipo de cuenta</label>
                         <select class="form-select" id="register-role" name="rol" required aria-describedby="error-rol">
-                            <option value="" selected disabled>Selecciona tu rol</option>
+                            <option value="" selected disabled>Selecciona tu tipo de cuenta</option>
                             <option value="estudiante">Estudiante</option>
                             <option id="register-teacher-role" value="docente">Docente</option>
                         </select>
                         <p class="field-error" id="error-rol" hidden></p>
                         <p id="teacher-registration-note" hidden>Para habilitar una cuenta docente, contacta al administrador de la plataforma.</p>
 
+                        <label class="form-label" for="register-password">Contraseña</label>
+                        <div class="password-field">
+                            <input class="form-control" id="register-password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-help error-password">
+                            <button class="toggle-password" type="button" aria-controls="register-password" aria-pressed="false" aria-label="Mostrar contraseña">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="helper" id="password-help">Mínimo 8 caracteres. Máximo 72 bytes.</p>
+                        <p class="field-error" id="error-password" hidden></p>
+                            <label class="form-label" for="teacher-password-confirmation">Confirmar contraseña</label>
+                            <input class="form-control" id="teacher-password-confirmation" name="confirmar_password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="error-confirmar_password">
+                            <p class="field-error" id="error-confirmar_password" hidden></p>
+
                         <fieldset id="teacher-fields" class="teacher-registration-fields" disabled hidden>
-                            <legend>Verificación docente</legend>
-                            <p class="teacher-field-intro">Puedes usar un correo personal o institucional. El rol docente solo se activa después de la verificación por un administrador.</p>
+                            <legend>Datos docentes</legend>
+                            <p class="teacher-field-intro">Puedes usar un correo personal o institucional.</p>
+
+
 
                             <label class="form-label" for="teacher-institution">Institución educativa</label>
                             <input class="form-control" id="teacher-institution" name="institucion" maxlength="200" autocomplete="organization" aria-describedby="institution-help error-institucion">
@@ -99,10 +114,10 @@
                             <input type="hidden" name="institucion_osm_id" id="institution-osm-id">
                             <ul class="institution-suggestions" id="institution-suggestions" role="listbox" aria-label="Coincidencias de instituciones" hidden></ul>
                             <p class="institution-search-status" id="institution-search-status" role="status" aria-live="polite"></p>
-                            <p class="helper" id="institution-help">Busca una institución; si no aparece, podrás escribirla manualmente. El buscador usa Photon y datos de OpenStreetMap; cobertura variable. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+                            <p class="helper" id="institution-help">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
                             <div class="form-check institution-manual-confirm" id="institution-manual-confirm">
                                 <input class="form-check-input" id="confirm-manual-institution" name="confirmar_institucion_manual" type="checkbox" value="1">
-                                <label class="form-check-label" for="confirm-manual-institution">Confirmo que ingresé manualmente el nombre de la institución.</label>
+                                <label class="form-check-label" for="confirm-manual-institution">Confirmo el ingreso manual de la institución.</label>
                             </div>
                             <p class="field-error" id="error-institucion" hidden></p>
                             <p class="field-error" id="error-confirmar_institucion_manual" hidden></p>
@@ -114,7 +129,7 @@
                                     <p class="field-error" id="error-pais" hidden></p>
                                 </div>
                                 <div>
-                                    <label class="form-label" for="teacher-region">Departamento, estado o provincia</label>
+                                    <label class="form-label" for="teacher-region">Departamento / Región</label>
                                     <input class="form-control" id="teacher-region" name="region" maxlength="120" autocomplete="address-level1" aria-describedby="error-region">
                                     <p class="field-error" id="error-region" hidden></p>
                                 </div>
@@ -130,58 +145,13 @@
                                 </div>
                             </div>
 
-                            <label class="form-label">Método de verificación</label>
-                            <div class="teacher-verification-options">
-                                <label class="teacher-method-option" id="teacher-document-option">
-                                    <input class="form-check-input" type="radio" name="modo_verificacion" value="documento">
-                                    <span><strong>Adjuntar acreditación</strong><small>PDF, JPG o PNG; máximo 2 MB.</small></span>
-                                </label>
-                                <label class="teacher-method-option">
-                                    <input class="form-check-input" type="radio" name="modo_verificacion" value="institucion" checked>
-                                    <span><strong>Confirmación directa</strong><small>El administrador verificará tu vinculación con la institución.</small></span>
-                                </label>
+                            <div class="teacher-verification-notice" role="note">
+                                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                <span><strong>Verificación docente</strong>El administrador verificará tu vinculación antes de activar tu cuenta docente.</span>
                             </div>
-                            <p class="teacher-upload-disabled" id="teacher-upload-disabled" hidden>La carga de documentos está deshabilitada en este alojamiento. Usa la confirmación directa con la institución.</p>
-                            <p class="field-error" id="error-modo_verificacion" hidden></p>
+                            <input type="hidden" name="acepta_datos_docente" id="teacher-consent-value" value="">
 
-                            <div id="teacher-document-fields" hidden>
-                                <label class="form-label" for="teacher-accreditation-type">Tipo de acreditación</label>
-                                <select class="form-select" id="teacher-accreditation-type" name="tipo_acreditacion">
-                                    <option value="" selected disabled>Selecciona el documento</option>
-                                    <option value="carne_institucional">Carné institucional de trabajador</option>
-                                    <option value="certificado_laboral_docente">Certificado laboral docente</option>
-                                    <option value="constancia_vinculacion">Constancia de vinculación institucional</option>
-                                    <option value="carta_autorizacion">Carta de autorización de la institución</option>
-                                </select>
-                                <p class="field-error" id="error-tipo_acreditacion" hidden></p>
-                                <label class="form-label" for="teacher-document">Documento de acreditación</label>
-                                <input class="form-control" id="teacher-document" name="documento" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="teacher-document-help error-documento">
-                                <p class="helper" id="teacher-document-help">Oculta números de identificación, códigos de acceso, información salarial y cualquier dato que no sea necesario para verificar tu vinculación.</p>
-                                <p class="field-error" id="error-documento" hidden></p>
-                            </div>
-
-                            <label class="form-label" for="teacher-password-confirmation">Confirmar contraseña</label>
-                            <input class="form-control" id="teacher-password-confirmation" name="confirmar_password" type="password" minlength="8" autocomplete="new-password" aria-describedby="error-confirmar_password">
-                            <p class="field-error" id="error-confirmar_password" hidden></p>
-
-                            <div class="teacher-data-consent">
-                                <div class="form-check">
-                                    <input class="form-check-input" id="teacher-data-consent" name="acepta_datos_docente" type="checkbox" value="1" aria-describedby="error-acepta_datos_docente">
-                                    <label class="form-check-label" for="teacher-data-consent">Autorizo el tratamiento de mis datos exclusivamente para verificar mi vinculación docente. Solo el personal administrador podrá revisar la solicitud; los documentos no se envían a proveedores externos ni a inteligencia artificial y se eliminan al terminar la revisión. Confirmo que oculté la información innecesaria indicada arriba.</label>
-                                </div>
-                                <p class="field-error" id="error-acepta_datos_docente" hidden></p>
-                            </div>
                         </fieldset>
-
-                        <label class="form-label" for="register-password">Contraseña</label>
-                        <div class="password-field">
-                            <input class="form-control" id="register-password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-help error-password">
-                            <button class="toggle-password" type="button" aria-controls="register-password" aria-pressed="false" aria-label="Mostrar contraseña">
-                                <i class="bi bi-eye" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                        <p class="helper" id="password-help">Mínimo 8 caracteres. Máximo 72 bytes.</p>
-                        <p class="field-error" id="error-password" hidden></p>
 
                         <div class="privacy-box" id="privacy-box">
                             <h3><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Aviso de tratamiento de datos</h3>
@@ -221,5 +191,25 @@
         <p class="auth-side-footer">Plataforma de evaluaciones · Versión inicial</p>
     </section>
 </main>
+<dialog id="teacher-consent-dialog" class="teacher-consent-dialog" aria-labelledby="teacher-consent-title" aria-describedby="teacher-consent-description" aria-modal="true">
+    <div class="teacher-consent-content">
+        <span class="teacher-consent-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+        <h2 id="teacher-consent-title">Confirma tu solicitud</h2>
+        <p id="teacher-consent-description">Autorizas el tratamiento de tus datos personales para gestionar tu cuenta y verificar tu vinculación docente</p>
+        <a href="#teacher-full-privacy" id="teacher-full-privacy-link" aria-controls="teacher-full-privacy" aria-expanded="false">Consultar el aviso completo de privacidad</a>
+        <section class="teacher-full-privacy" id="teacher-full-privacy" aria-labelledby="teacher-full-privacy-title" tabindex="-1" hidden>
+            <h3 id="teacher-full-privacy-title">Aviso completo de privacidad</h3>
+            <p id="teacher-full-privacy-text"></p>
+        </section>
+        <div class="form-check teacher-consent-check">
+            <input class="form-check-input" id="teacher-consent-accept" type="checkbox">
+            <label class="form-check-label" for="teacher-consent-accept">Acepto el tratamiento de mis datos personales para esta solicitud.</label>
+        </div>
+        <div class="teacher-consent-actions">
+            <button class="btn btn-outline-primary" id="teacher-consent-cancel" type="button">Cancelar</button>
+            <button class="btn btn-primary" id="teacher-consent-submit" type="button" disabled>Aceptar y enviar</button>
+        </div>
+    </div>
+</dialog>
 </body>
 </html>

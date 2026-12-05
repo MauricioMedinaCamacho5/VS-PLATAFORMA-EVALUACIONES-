@@ -21,11 +21,10 @@ $consultaHistorial = $conexion->prepare(
 );
 $consultaHistorial->execute([(int)$solicitud['id']]);
 $historialSolicitud = $consultaHistorial->fetchAll();
-$cargaDocumentoDisponible = cargasDocumentosDocentesHabilitadas();
 $titulo = 'Solicitud docente';
 $subtitulo = 'Estado y verificación de tu vinculación educativa';
 $seccion = 'solicitud_docente';
 $vista = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR
     . 'vistas' . DIRECTORY_SEPARATOR . 'docente_solicitud.php';
-$scripts = ['../assets/js/solicitudes-docentes.js?v=docente-aprobacion-20261204-v2', '../assets/js/solicitud-docente.js?v=docente-aprobacion-20261204-v2'];
+$scripts = ['../assets/js/solicitudes-docentes.js?v=docente-sin-documentos-20261204-v2', '../assets/js/solicitud-docente.js?v=docente-aprobacion-20261204-v2'];
 require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'dashboard.php';

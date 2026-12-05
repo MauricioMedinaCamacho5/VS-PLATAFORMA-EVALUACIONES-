@@ -139,9 +139,10 @@ privado de XAMPP a InfinityFree ni compartas credenciales por chat.
    hasta que un administrador verifique la vinculación. El registro público de
    administradores no está habilitado. Promueve la primera cuenta administrativa
    mediante un procedimiento privado y controlado antes de abrir el registro.
-   En producción, la carga de documentos permanece desactivada; habilítala solo
-   después de verificar que la carpeta configurada es privada y no accesible
-   por HTTP. La alternativa de confirmación institucional sigue disponible.
+   Las solicitudes docentes se verifican directamente con la institución.
+   La plataforma ya no recibe documentos de acreditación; la opción de
+   almacenamiento documental no habilita cargas nuevas. Los archivos históricos,
+   si existen, se conservan y no se eliminan automáticamente.
 4. La base InfinityFree que indicaste está vacía. Para instalar el esquema,
    selecciona **esa base** en phpMyAdmin e importa
    `database/migrations/001_initial_schema.sql`. No crea/selecciona una base

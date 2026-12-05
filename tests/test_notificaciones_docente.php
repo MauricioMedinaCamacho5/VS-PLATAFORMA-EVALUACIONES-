@@ -71,6 +71,8 @@ namespace {
         echo "PASS: {$message}\n";
     }
 
+    assertMailTest(function_exists('enviarCorreoAplicacion'), 'El helper SMTP existe para el módulo de solicitudes docentes');
+
     $db = new PDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec(
         'CREATE TABLE roles (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL);

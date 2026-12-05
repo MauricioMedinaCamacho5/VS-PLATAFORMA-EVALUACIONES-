@@ -87,7 +87,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="../assets/css/estilos.css?v=evaluaedu-docente-20261204" rel="stylesheet">
+    <link href="../assets/css/estilos.css?v=docente-sin-documentos-20261204-v2" rel="stylesheet">
     <script src="../assets/js/panel.js" defer></script>
     <script src="../assets/js/confirmacion.js" defer></script>
     <script src="../assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>

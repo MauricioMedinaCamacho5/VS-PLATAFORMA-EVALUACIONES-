@@ -1083,8 +1083,7 @@ textarea.form-control { min-height: 0; }
     font-size: .98rem;
     font-weight: 600;
 }
-.teacher-field-intro,
-.teacher-upload-disabled {
+.teacher-field-intro {
     color: var(--texto-suave);
     font-size: .84rem;
     line-height: 1.55;
@@ -1133,30 +1132,22 @@ textarea.form-control { min-height: 0; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .4rem .8rem;
 }
-.teacher-verification-options { display: grid; gap: .55rem; margin-top: .25rem; }
-.teacher-method-option {
+.teacher-verification-notice {
     display: flex;
     align-items: flex-start;
-    gap: .65rem;
-    padding: .75rem;
-    border: 1px solid #EAE6F0;
-    border-radius: 12px;
-    background: #fff;
-    cursor: pointer;
-    transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
+    gap: .7rem;
+    margin-top: 1rem;
+    padding: .85rem;
+    border: 1px solid #DED5F4;
+    border-radius: 14px;
+    background: #F8F5FF;
+    color: #4D3D7E;
+    font-size: .84rem;
+    line-height: 1.5;
 }
-.teacher-method-option:has(input:checked) { border-color: #B9A8EA; background: #F8F5FF; }
-.teacher-method-option input { margin-top: .2rem; }
-.teacher-method-option span { display: grid; gap: .2rem; }
-.teacher-method-option strong { color: var(--texto); font-size: .86rem; }
-.teacher-method-option small { color: var(--texto-suave); line-height: 1.45; }
-.teacher-upload-disabled {
-    margin: .7rem 0 0;
-    padding: .65rem .75rem;
-    border-radius: 10px;
-    background: #F5F1FF;
-    color: #57419C;
-}
+.teacher-verification-notice i { flex: 0 0 auto; margin-top: .12rem; color: #6746C5; font-size: 1.05rem; }
+.teacher-verification-notice span { display: grid; gap: .16rem; }
+.teacher-verification-notice strong { color: #392B60; font-weight: 650; }
 .teacher-data-consent {
     margin-top: 1rem;
     padding: .75rem;
@@ -1375,6 +1366,105 @@ textarea.form-control { min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
     .teacher-registration-fields,
     .institution-suggestion-option,
-    .teacher-method-option,
     .teacher-request-list-item { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.auth-page { height: 100vh; height: 100dvh; overflow: hidden; }
+.auth-page .auth {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+}
+.auth-page .auth-hero { min-height: 0; }
+.auth-page .auth-side {
+    height: 100%;
+    min-height: 0;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+.auth-page .auth-card { margin-block: auto; }
+
+.teacher-consent-dialog {
+    width: min(540px, calc(100vw - 28px));
+    max-width: none;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #E6E0F0;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--texto);
+    box-shadow: 0 24px 80px rgba(20, 14, 31, .28);
+}
+.teacher-consent-dialog::backdrop { background: rgba(15, 12, 22, .58); backdrop-filter: blur(3px); }
+.teacher-consent-content { padding: clamp(1.25rem, 4vw, 2rem); }
+.teacher-consent-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin-bottom: .85rem;
+    place-items: center;
+    border-radius: 14px;
+    background: #F0EAFE;
+    color: #6746C5;
+    font-size: 1.25rem;
+}
+.teacher-consent-dialog h2 { margin: 0 0 .55rem; font-size: 1.35rem; font-weight: 700; }
+.teacher-consent-dialog p { color: var(--texto-suave); line-height: 1.6; }
+.teacher-consent-dialog > .teacher-consent-content > a { color: #6746C5; font-size: .88rem; font-weight: 600; }
+.teacher-full-privacy {
+    max-height: min(32vh, 220px);
+    margin-top: .85rem;
+    padding: .8rem;
+    overflow: auto;
+    border: 1px solid #E9E5EF;
+    border-radius: 12px;
+    background: #FBFAFD;
+}
+.teacher-full-privacy h3 { margin: 0 0 .45rem; font-size: .9rem; font-weight: 650; }
+.teacher-full-privacy p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; }
+.teacher-consent-check { display: flex; align-items: flex-start; gap: .5rem; margin-top: 1rem; }
+.teacher-consent-check .form-check-input { flex: 0 0 auto; margin-top: .25rem; }
+.teacher-consent-check .form-check-label { color: var(--texto); font-size: .86rem; line-height: 1.5; }
+.teacher-consent-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .65rem; margin-top: 1.3rem; }
+.teacher-consent-actions .btn { min-width: 132px; }
+
+@media (min-width: 992px) and (max-height: 760px) {
+    .auth-page .auth-hero { gap: 20px; padding: 24px 32px; }
+    .auth-page .auth-hero h1 { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+    .auth-page .auth-features { gap: 8px; margin-top: 18px; }
+    .auth-page .auth-features i { width: 32px; height: 32px; flex-basis: 32px; }
+    .auth-page .auth-side { padding-top: 24px; padding-bottom: 24px; }
+}
+
+@media (max-width: 991.98px) {
+    .auth-page { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; }
+    .auth-page .auth { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+    .auth-page .auth-hero { height: auto; min-height: 0; }
+    .auth-page .auth-side { height: auto; max-height: none; overflow: visible; }
+    .auth-page .auth-card { margin-block: 0; }
+}
+
+@media (max-width: 575.98px) {
+    .teacher-consent-actions { flex-direction: column-reverse; }
+    .teacher-consent-actions .btn { width: 100%; }
+}
+
+/* Ajustes de presentación del registro, sin afectar los demás módulos. */
+.auth-page #register .teacher-registration-fields { margin: .85rem 0 1rem; padding: .85rem 1rem 1rem; }
+.auth-page #register .teacher-field-intro { margin: 0 0 .35rem; }
+.auth-page #register .teacher-registration-fields .form-label { margin-top: .65rem; }
+.auth-page #register .institution-search-status:empty { min-height: 0; margin: 0; }
+.auth-page #register #institution-help { margin: .45rem 0 0; line-height: 1.45; }
+.auth-page #register .institution-manual-confirm { font-size: .86rem; line-height: 1.45; }
+.auth-page #register .teacher-location-grid > div { display: flex; flex-direction: column; min-width: 0; }
+.auth-page #register .teacher-location-grid .form-label { flex: 1 0 auto; }
+.auth-page #register .teacher-location-grid .field-error { margin-bottom: 0; }
+.auth-page #register .teacher-verification-notice { margin-top: .8rem; padding: .75rem; }
+@media (max-width: 575.98px) {
+    .auth-page #register .teacher-registration-fields { padding: .75rem; }
 }

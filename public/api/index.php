@@ -343,6 +343,14 @@ try {
     } elseif (strlen($password) > 72) {
         $errores['password'] = 'La contraseña es demasiado larga (máximo 72 bytes).';
     }
+    $confirmacionRegistro = $input['confirmar_password'] ?? null;
+
+    if (!is_string($confirmacionRegistro) || $confirmacionRegistro === '') {
+        $errores['confirmar_password'] = 'Confirma tu contraseña.';
+    } elseif (is_string($password) && !hash_equals($password, $confirmacionRegistro)) {
+        $errores['confirmar_password'] = 'Las contraseñas no coinciden.';
+    }
+
     if (($input['acepta_privacidad'] ?? false) !== true) {
         $errores['acepta_privacidad'] = 'Debes aceptar el aviso de tratamiento de datos.';
     }

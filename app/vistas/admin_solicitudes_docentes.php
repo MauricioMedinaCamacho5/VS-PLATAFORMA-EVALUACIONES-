@@ -91,8 +91,8 @@ $filtros = array_filter([
                 <div><dt>Área de enseñanza</dt><dd><?= $escape($item['area_ensenanza']) ?></dd></div>
                 <div><dt>Origen de institución</dt><dd><?= $item['institucion_origen'] === 'photon' ? 'Coincidencia de OpenStreetMap' : 'Ingreso manual confirmado' ?></dd></div>
                 <?php if (!empty($item['institucion_osm_id'])): ?><div><dt>Referencia OpenStreetMap</dt><dd><?= $escape($item['institucion_osm_id']) ?></dd></div><?php endif; ?>
-                <div><dt>Método de verificación</dt><dd><?= $item['modo_verificacion'] === 'documento' ? 'Documento de acreditación' : 'Confirmación directa con la institución' ?></dd></div>
-                <?php if (!empty($item['tipo_acreditacion'])): ?><div><dt>Tipo de documento</dt><dd><?= $escape(str_replace('_', ' ', $item['tipo_acreditacion'])) ?></dd></div><?php endif; ?>
+                <div><dt>Método de verificación</dt><dd><?= $item['modo_verificacion'] === 'documento' ? 'Solicitud anterior con documento adjunto' : 'Confirmación directa con la institución' ?></dd></div>
+                <?php if (!empty($item['tipo_acreditacion'])): ?><div><dt>Tipo de documento histórico</dt><dd><?= $escape(str_replace('_', ' ', $item['tipo_acreditacion'])) ?></dd></div><?php endif; ?>
                 <div><dt>Correo confirmado</dt><dd><?= $escape($item['correo_verificado_en'] ?? 'No confirmado') ?></dd></div>
                 <div><dt>Consentimiento informado</dt><dd><?= $escape($item['consentimiento_en']) ?> · <?= $escape($item['consentimiento_version']) ?></dd></div>
                 <div class="teacher-request-note"><dt>Texto aceptado</dt><dd><?= nl2br($escape($item['consentimiento_texto'])) ?></dd></div>
@@ -101,15 +101,15 @@ $filtros = array_filter([
             </dl>
 
             <section class="teacher-evidence-card" aria-labelledby="teacher-evidence-title">
-                <h3 id="teacher-evidence-title"><i class="bi bi-file-earmark-lock2 me-1" aria-hidden="true"></i>Documento privado</h3>
+                <h3 id="teacher-evidence-title"><i class="bi bi-file-earmark-lock2 me-1" aria-hidden="true"></i>Documentación histórica</h3>
                 <?php if (!empty($item['documento_ruta'])): ?>
                     <p><?= $escape(strtoupper((string)$item['documento_mime'])) ?> · <?= number_format((int)$item['documento_bytes'] / 1024, 0) ?> KB</p>
                     <a class="btn btn-outline-primary btn-sm" href="documento_docente.php?id=<?= (int)$item['id'] ?>">
-                        <i class="bi bi-download me-1" aria-hidden="true"></i>Revisar documento privado
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>Revisar archivo histórico
                     </a>
-                    <p class="helper">La descarga requiere sesión de administrador y queda registrada en el historial.</p>
+                    <p class="helper">Sólo disponible para solicitudes anteriores. El acceso requiere sesión de administrador y queda registrado en el historial.</p>
                 <?php else: ?>
-                    <p>No hay archivo adjunto. Usa una fuente institucional fiable para verificar la vinculación.</p>
+                    <p>No se requieren documentos nuevos. Verifica la vinculación mediante una fuente institucional fiable.</p>
                 <?php endif; ?>
                 <?php if (!empty($item['documento_eliminar_pendiente'])): ?>
                     <p class="teacher-inline-warning" role="status">Un archivo privado pendiente de eliminación requiere reintento.</p>

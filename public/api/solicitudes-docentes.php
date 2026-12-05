@@ -13,6 +13,9 @@ try {
         respond(413, ['error' => 'La solicitud excede el límite permitido.']);
     }
     requireCsrf();
+    if ($_FILES !== []) {
+        respond(422, ['error' => 'No se aceptan documentos. La verificación se realiza directamente con la institución.']);
+    }
 
     $action = $_GET['action'] ?? '';
     $conexion = db();
@@ -55,10 +58,6 @@ try {
             : 'Al registrarte en la plataforma de evaluaciones, autorizas el tratamiento de tus datos personales '
                 . '(nombre y correo electrónico) para la gestión académica, presentación de pruebas y registro de evaluaciones.';
         $values = $validation['values'];
-        $archivo = $_FILES['documento'] ?? [];
-        if ($values['modo_verificacion'] === 'documento' && $archivo === []) {
-            respond(422, ['error' => 'Adjunta el documento de acreditación.', 'errores' => ['documento' => 'Adjunta el documento de acreditación.']]);
-        }
 
         global $config, $envPath;
         try {
@@ -66,16 +65,6 @@ try {
         } catch (Throwable $exception) {
             error_log('No está disponible el correo para confirmar una solicitud docente.');
             respond(503, ['error' => 'El correo de confirmación no está disponible. Inténtalo más tarde.']);
-        }
-
-        $documento = null;
-        if ($values['modo_verificacion'] === 'documento') {
-            $documento = validarYGuardarDocumentoDocente($archivo);
-            if ($documento === null) {
-                respond(422, ['error' => 'Adjunta un documento PDF, JPG o PNG válido.']);
-            }
-        } elseif ($archivo !== [] && ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            respond(422, ['error' => 'No adjuntes un archivo al elegir la confirmación institucional directa.']);
         }
 
         $token = generarTokenSolicitudDocente();
@@ -120,10 +109,10 @@ try {
                 $values['area_ensenanza'],
                 $values['modo_verificacion'],
                 $values['tipo_acreditacion'],
-                $documento['ruta'] ?? null,
-                $documento['mime'] ?? null,
-                $documento['sha256'] ?? null,
-                $documento['bytes'] ?? null,
+                null,
+                null,
+                null,
+                null,
                 $hashToken,
                 VERSION_CONSENTIMIENTO_DOCENTE,
                 consentimientoDocenteTexto(),
@@ -143,9 +132,6 @@ try {
             if ($conexion->inTransaction()) {
                 $conexion->rollBack();
             }
-            if ($documento !== null) {
-                eliminarDocumentoPrivadoDocente($documento['ruta']);
-            }
             if ($exception->getCode() === '23000' && (int)($exception->errorInfo[1] ?? 0) === 1062) {
                 respond(409, ['error' => 'El correo ya está registrado. Inicia sesión o usa otro.']);
             }
@@ -153,9 +139,6 @@ try {
         } catch (Throwable $exception) {
             if ($conexion->inTransaction()) {
                 $conexion->rollBack();
-            }
-            if ($documento !== null) {
-                eliminarDocumentoPrivadoDocente($documento['ruta']);
             }
             throw $exception;
         }
@@ -184,64 +167,20 @@ try {
             error_log('No está disponible el correo para notificar una corrección docente.');
         }
 
-        $newDocument = null;
-        $oldDocument = null;
-        if (($archivo = $_FILES['documento'] ?? []) !== []
-            && ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            if ($values['modo_verificacion'] !== 'documento') {
-                respond(422, ['error' => 'No adjuntes un archivo al elegir la confirmación institucional directa.']);
-            }
-            $newDocument = validarYGuardarDocumentoDocente($archivo);
-        }
-
         try {
             $conexion->beginTransaction();
             $solicitud = cargarSolicitudDocente($conexion, (int)$usuario['id'], true);
             if ($solicitud === false || $solicitud['estado'] !== 'correcciones_solicitadas') {
                 $conexion->rollBack();
-                if ($newDocument !== null) {
-                    eliminarDocumentoPrivadoDocente($newDocument['ruta']);
-                }
                 respond(409, ['error' => 'La solicitud no está esperando correcciones.']);
-            }
-            if (!empty($solicitud['documento_eliminar_pendiente'])) {
-                $conexion->rollBack();
-                if ($newDocument !== null) {
-                    eliminarDocumentoPrivadoDocente($newDocument['ruta']);
-                }
-                respond(409, ['error' => 'La solicitud tiene un documento privado pendiente de eliminación. Contacta al administrador antes de enviar correcciones.']);
-            }
-            if ($values['modo_verificacion'] === 'documento'
-                && $newDocument === null
-                && empty($solicitud['documento_ruta'])) {
-                $conexion->rollBack();
-                respond(422, ['error' => 'Adjunta un documento PDF, JPG o PNG válido.']);
             }
             $actualizarNombre = $conexion->prepare('UPDATE usuarios SET nombre = ? WHERE id = ?');
             $actualizarNombre->execute([$nombre, (int)$usuario['id']]);
-            $oldDocument = $solicitud['documento_ruta'];
-            $documentPath = $values['modo_verificacion'] === 'institucion'
-                ? null
-                : ($newDocument['ruta'] ?? $oldDocument);
-            $documentMime = $values['modo_verificacion'] === 'institucion'
-                ? null
-                : ($newDocument['mime'] ?? $solicitud['documento_mime']);
-            $documentHash = $values['modo_verificacion'] === 'institucion'
-                ? null
-                : ($newDocument['sha256'] ?? $solicitud['documento_sha256']);
-            $documentBytes = $values['modo_verificacion'] === 'institucion'
-                ? null
-                : ($newDocument['bytes'] ?? $solicitud['documento_bytes']);
-            $documentToDelete = $oldDocument !== null && $oldDocument !== $documentPath
-                ? $oldDocument
-                : null;
             $actualizar = $conexion->prepare(
                 'UPDATE solicitudes_docentes
                  SET estado = \'pendiente\', institucion_nombre = ?, institucion_origen = ?,
                      institucion_osm_id = ?, pais = ?, region = ?, ciudad = ?, area_ensenanza = ?,
-                     modo_verificacion = ?, tipo_acreditacion = ?, documento_ruta = ?,
-                     documento_mime = ?, documento_sha256 = ?, documento_bytes = ?,
-                     documento_eliminar_pendiente = ?,
+                     modo_verificacion = ?, tipo_acreditacion = NULL,
                      consentimiento_en = CURRENT_TIMESTAMP, consentimiento_version = ?,
                      consentimiento_texto = ?,
                      observacion_admin = NULL, fuente_verificacion = NULL, decision_por = NULL,
@@ -257,49 +196,19 @@ try {
                 $values['ciudad'],
                 $values['area_ensenanza'],
                 $values['modo_verificacion'],
-                $values['tipo_acreditacion'],
-                $documentPath,
-                $documentMime,
-                $documentHash,
-                $documentBytes,
-                $documentToDelete,
                 VERSION_CONSENTIMIENTO_DOCENTE,
                 consentimientoDocenteTexto(),
                 $solicitud['id'],
             ]);
             registrarHistorialSolicitudDocente($conexion, (int)$solicitud['id'], (int)$usuario['id'], 'correcciones_enviadas');
-            if ($documentToDelete !== null) {
-                registrarHistorialSolicitudDocente(
-                    $conexion,
-                    (int)$solicitud['id'],
-                    (int)$usuario['id'],
-                    'documento_eliminacion_pendiente'
-                );
-            }
             $conexion->commit();
         } catch (Throwable $exception) {
             if ($conexion->inTransaction()) {
                 $conexion->rollBack();
             }
-            if ($newDocument !== null) {
-                eliminarDocumentoPrivadoDocente($newDocument['ruta']);
-            }
             throw $exception;
         }
 
-        $documentCleanupWarning = false;
-        if ($documentToDelete !== null) {
-            try {
-                $documentCleanupWarning = !resolverDocumentoPendienteEliminacion(
-                    $conexion,
-                    (int)$solicitud['id'],
-                    (int)$usuario['id']
-                );
-            } catch (Throwable $exception) {
-                error_log('No se pudo completar la eliminación de un documento docente reemplazado.');
-                $documentCleanupWarning = true;
-            }
-        }
         $notified = false;
         if ($mailConfig !== null) {
             $notified = notificarAdministradoresSolicitudDocente(
@@ -312,9 +221,6 @@ try {
         $message = $notified
             ? 'La solicitud corregida volvió a la fila de revisión.'
             : 'La solicitud se actualizó, pero el aviso por correo no se pudo enviar. El administrador la verá en el panel.';
-        if ($documentCleanupWarning) {
-            $message .= ' El archivo anterior quedó marcado para eliminación y el administrador verá la tarea pendiente en el panel.';
-        }
         respond(200, [
             'mensaje' => $message,
             'notificacion_enviada' => $notified,

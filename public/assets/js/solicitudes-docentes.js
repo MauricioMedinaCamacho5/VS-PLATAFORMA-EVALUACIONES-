@@ -15,12 +15,6 @@
     const manualConfirmationWrap = document.getElementById('institution-manual-confirm');
     const suggestions = document.getElementById('institution-suggestions');
     const searchStatus = document.getElementById('institution-search-status');
-    const documentOption = document.getElementById('teacher-document-option');
-    const directOption = form.querySelector('input[name="modo_verificacion"][value="institucion"]');
-    const evidenceOption = form.querySelector('input[name="modo_verificacion"][value="documento"]');
-    const documentFields = document.getElementById('teacher-document-fields');
-    const documentType = document.getElementById('teacher-accreditation-type');
-    const documentInput = document.getElementById('teacher-document');
     const cache = new Map();
     const educationTags = new Set([
         'amenity:school',
@@ -41,7 +35,6 @@
     let controller;
     let activeIndex = -1;
     let currentFeatures = [];
-    let uploadAvailable = false;
 
     function setStatus(message) {
         searchStatus.textContent = message;
@@ -96,7 +89,7 @@
         manualConfirmation.checked = false;
         manualConfirmationWrap.hidden = true;
         closeSuggestions();
-        setStatus(`Resultado de OpenStreetMap: ${locationLabel(properties) || 'ubicación no especificada'}. Verifica los datos antes de enviar.`);
+        setStatus('');
     }
 
     function renderFeatures(features) {
@@ -125,9 +118,9 @@
         suggestions.hidden = suggestions.childElementCount === 0;
         institution.setAttribute('aria-expanded', String(!suggestions.hidden));
         if (suggestions.hidden) {
-            setStatus('No se encontraron instituciones educativas etiquetadas en OpenStreetMap. Puedes continuar con el ingreso manual.');
+            setStatus('Sin resultados. Puedes ingresar la institución manualmente.');
         } else {
-            setStatus('Selecciona una coincidencia real de OpenStreetMap o continúa con el ingreso manual.');
+            setStatus('');
         }
     }
 
@@ -161,7 +154,7 @@
         } catch (error) {
             if (error.name === 'AbortError') return;
             closeSuggestions();
-            setStatus('El buscador mundial no está disponible en este momento. Puedes ingresar la institución manualmente.');
+            setStatus('Buscador no disponible. Ingresa la institución manualmente.');
         }
     }
 
@@ -219,34 +212,9 @@
         }, 0);
     });
 
-    function updateVerificationMode() {
-        const mode = form.querySelector('input[name="modo_verificacion"]:checked')?.value || 'institucion';
-        const useDocument = mode === 'documento' && uploadAvailable;
-        documentFields.hidden = !useDocument;
-        documentType.disabled = !useDocument;
-        documentInput.disabled = !useDocument;
-        documentOption.hidden = !uploadAvailable;
-        documentOption.disabled = !uploadAvailable;
-        if (!uploadAvailable) {
-            directOption.checked = true;
-            evidenceOption.disabled = true;
-            document.getElementById('teacher-upload-disabled').hidden = false;
-        } else {
-            evidenceOption.disabled = false;
-            document.getElementById('teacher-upload-disabled').hidden = true;
-        }
-    }
-
-    for (const radio of form.querySelectorAll('input[name="modo_verificacion"]')) {
-        radio.addEventListener('change', updateVerificationMode);
-    }
-
     window.evaluaEduActualizarFormularioDocente = isTeacher => {
         fields.hidden = !isTeacher;
         fields.disabled = !isTeacher;
-        uploadAvailable = window.evaluaEduDocenteConCarga === true
-            || form.dataset.documentosDisponibles === '1';
-        updateVerificationMode();
     };
     window.evaluaEduActualizarFormularioDocente(form.id === 'teacher-correction-form');
 })();

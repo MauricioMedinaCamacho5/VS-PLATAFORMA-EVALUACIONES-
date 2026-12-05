@@ -2,27 +2,16 @@
 declare(strict_types=1);
 
 const TAMANO_MAXIMO_EVIDENCIA_DOCENTE = 2097152;
-const VERSION_CONSENTIMIENTO_DOCENTE = 'docente-verificacion-v1';
+const VERSION_CONSENTIMIENTO_DOCENTE = 'docente-verificacion-v2';
 
 function cargasDocumentosDocentesHabilitadas(): bool
 {
-    global $config;
-    $environment = $config['environment'] ?? 'development';
-    $produccion = is_string($environment) && strtolower(trim($environment)) === 'production';
-    if ($produccion) {
-        return ($config['teacher_document_storage_enabled'] ?? false) === true
-            && class_exists('finfo');
-    }
-    return ($config['teacher_document_storage_enabled'] ?? true) === true && class_exists('finfo');
+    return false;
 }
 
 function consentimientoDocenteTexto(): string
 {
-    return 'Autorizo el tratamiento de mis datos personales y, si adjunto un documento, de su contenido '
-        . 'estrictamente para verificar mi vinculacion docente. El acceso queda limitado al personal '
-        . 'administrador autorizado; no se enviara el documento a servicios externos ni a inteligencia '
-        . 'artificial y se eliminara al concluir la revision. He ocultado numeros de identificacion, '
-        . 'codigos de acceso, informacion salarial y cualquier dato no necesario.';
+    return 'Autorizas el tratamiento de tus datos personales para gestionar tu cuenta y verificar tu vinculación docente';
 }
 
 function esSolicitudDocentePendienteDeRevision(?string $estado): bool
@@ -238,12 +227,12 @@ function validarDatosSolicitudDocente(array $input): array
         }
     }
 
-    $mode = $input['modo_verificacion'] ?? null;
-    if (!is_string($mode) || !in_array($mode, ['documento', 'institucion'], true)) {
-        $errors['modo_verificacion'] = 'Selecciona un método de verificación.';
-    } else {
-        $values['modo_verificacion'] = $mode;
+    if (array_key_exists('modo_verificacion', $input)
+        && (!is_string($input['modo_verificacion']) || $input['modo_verificacion'] !== 'institucion')) {
+        $errors['modo_verificacion'] = 'La verificación se realiza directamente con la institución.';
     }
+    $values['modo_verificacion'] = 'institucion';
+    $values['tipo_acreditacion'] = null;
 
     $institutionSource = $input['institucion_origen'] ?? null;
     $osmId = $input['institucion_osm_id'] ?? '';
@@ -256,23 +245,6 @@ function validarDatosSolicitudDocente(array $input): array
         $values['institucion_osm_id'] = null;
     } else {
         $errors['confirmar_institucion_manual'] = 'Confirma que escribiste el nombre de la institución manualmente.';
-    }
-
-    $types = [
-        'carne_institucional',
-        'certificado_laboral_docente',
-        'constancia_vinculacion',
-        'carta_autorizacion',
-    ];
-    if (($values['modo_verificacion'] ?? null) === 'documento') {
-        $type = $input['tipo_acreditacion'] ?? null;
-        if (!is_string($type) || !in_array($type, $types, true)) {
-            $errors['tipo_acreditacion'] = 'Selecciona el tipo de acreditación.';
-        } else {
-            $values['tipo_acreditacion'] = $type;
-        }
-    } else {
-        $values['tipo_acreditacion'] = null;
     }
 
     $accepted = in_array($input['acepta_datos_docente'] ?? null, ['1', 'true', 'on'], true);

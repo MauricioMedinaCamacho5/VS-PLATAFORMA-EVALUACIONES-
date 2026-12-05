@@ -10,6 +10,12 @@ const registerForm = document.getElementById('register');
 const registerSubmit = document.getElementById('register-submit');
 const privacyBox = document.getElementById('privacy-box');
 const teacherFields = document.getElementById('teacher-fields');
+const teacherConsentDialog = document.getElementById('teacher-consent-dialog');
+const teacherConsentCheckbox = document.getElementById('teacher-consent-accept');
+const teacherConsentSubmit = document.getElementById('teacher-consent-submit');
+const teacherConsentValue = document.getElementById('teacher-consent-value');
+const teacherFullPrivacy = document.getElementById('teacher-full-privacy');
+const teacherFullPrivacyText = document.getElementById('teacher-full-privacy-text');
 // Destinos permitidos tras iniciar sesión (estudiante/clases.php: después de unirse con un enlace).
 const panels = new Set(['admin/dashboard.php', 'docente/dashboard.php', 'docente/solicitud.php', 'estudiante/dashboard.php', 'estudiante/clases.php']);
 
@@ -64,6 +70,7 @@ const camposRegistro = {
     correo: () => registerForm.elements.correo,
     rol: () => registerForm.elements.rol,
     password: () => registerForm.elements.password,
+    confirmar_password: () => registerForm.elements.confirmar_password,
     acepta_privacidad: () => registerForm.elements.acepta_privacidad,
 };
 const camposRegistroDocente = {
@@ -72,24 +79,28 @@ const camposRegistroDocente = {
     region: () => registerForm.elements.region,
     ciudad: () => registerForm.elements.ciudad,
     area_ensenanza: () => registerForm.elements.area_ensenanza,
-    modo_verificacion: () => registerForm.querySelector('input[name="modo_verificacion"]:checked')
-        || registerForm.querySelector('input[name="modo_verificacion"]'),
-    tipo_acreditacion: () => registerForm.elements.tipo_acreditacion,
-    documento: () => registerForm.elements.documento,
-    confirmar_password: () => registerForm.elements.confirmar_password,
-    acepta_datos_docente: () => registerForm.elements.acepta_datos_docente,
+
     confirmar_institucion_manual: () => registerForm.elements.confirmar_institucion_manual,
 };
 let registroIntentado = false;
+let ultimoEstadoDocente = null;
+let consentimientoDocenteAceptado = false;
+let registroEnCurso = false;
 
 function esRegistroDocente() {
     return registerForm.elements.rol.value === 'docente' && registrationRoles.has('docente');
 }
 
 function camposActivosRegistro() {
-    return esRegistroDocente()
-        ? {...camposRegistro, ...camposRegistroDocente}
-        : camposRegistro;
+    if (!esRegistroDocente()) return camposRegistro;
+    return {
+        nombre: camposRegistro.nombre,
+        correo: camposRegistro.correo,
+        rol: camposRegistro.rol,
+        password: camposRegistro.password,
+        confirmar_password: camposRegistro.confirmar_password,
+        ...camposRegistroDocente
+    };
 }
 
 function validarCampo(nombre) {
@@ -124,26 +135,9 @@ function validarCampo(nombre) {
         case 'ciudad':
         case 'area_ensenanza':
             return valor.trim() ? '' : 'Completa este campo.';
-        case 'modo_verificacion':
-            return registerForm.querySelector('input[name="modo_verificacion"]:checked') ? '' : 'Selecciona un método de verificación.';
-        case 'tipo_acreditacion':
-            if (registerForm.elements.modo_verificacion.value !== 'documento') return '';
-            return valor ? '' : 'Selecciona el tipo de acreditación.';
-        case 'documento': {
-            if (registerForm.elements.modo_verificacion.value !== 'documento') return '';
-            const file = campo.files?.[0];
-            if (!file) return 'Adjunta el documento de acreditación.';
-            if (file.size > 2 * 1024 * 1024) return 'El documento debe pesar como máximo 2 MB.';
-            return ['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)
-                || /\.(pdf|jpe?g|png)$/i.test(file.name)
-                ? ''
-                : 'Adjunta un documento PDF, JPG o PNG.';
-        }
         case 'confirmar_password':
             if (!valor) return 'Confirma tu contraseña.';
             return valor === registerForm.elements.password.value ? '' : 'Las contraseñas no coinciden.';
-        case 'acepta_datos_docente':
-            return valor ? '' : 'Debes autorizar el tratamiento de datos para verificar la solicitud.';
         case 'confirmar_institucion_manual':
             return document.getElementById('institution-source').value === 'photon' || valor
                 ? ''
@@ -154,6 +148,7 @@ function validarCampo(nombre) {
 
 function mostrarError(nombre, mensaje) {
     const contenedor = document.getElementById(`error-${nombre}`);
+    if (!contenedor) return;
     contenedor.textContent = mensaje;
     contenedor.hidden = !mensaje;
     const campo = (camposRegistro[nombre] ?? camposRegistroDocente[nombre])?.();
@@ -201,8 +196,19 @@ for (const nombre of Object.keys({...camposRegistro, ...camposRegistroDocente}))
 
 function actualizarFormularioDocente() {
     const teacher = esRegistroDocente();
+    if (ultimoEstadoDocente !== null && ultimoEstadoDocente !== teacher) {
+        consentimientoDocenteAceptado = false;
+        teacherConsentValue.value = '';
+        teacherConsentCheckbox.checked = false;
+        teacherConsentSubmit.disabled = true;
+        registerForm.elements.acepta_privacidad.checked = false;
+        ultimoEstadoDocente = teacher;
+    }
     teacherFields.hidden = !teacher;
     teacherFields.disabled = !teacher;
+    privacyBox.hidden = !registrationEnabled || teacher;
+    registerForm.elements.acepta_privacidad.disabled = !registrationEnabled;
+    registerForm.elements.acepta_privacidad.required = registrationEnabled && !teacher;
     const buttonIcon = registerSubmit.querySelector('i');
     registerSubmit.lastChild.textContent = teacher ? ' Enviar solicitud docente' : ' Crear cuenta';
     buttonIcon?.classList.toggle('bi-person-plus', !teacher);
@@ -213,9 +219,30 @@ function actualizarFormularioDocente() {
 registerForm.elements.rol.addEventListener('change', actualizarFormularioDocente);
 registerForm.addEventListener('reset', () => window.setTimeout(actualizarFormularioDocente, 0));
 
+teacherConsentCheckbox.addEventListener('change', () => {
+    teacherConsentSubmit.disabled = !teacherConsentCheckbox.checked;
+});
+document.getElementById('teacher-consent-cancel').addEventListener('click', () => {
+    teacherConsentDialog.close('cancel');
+});
+document.getElementById('teacher-full-privacy-link').addEventListener('click', event => {
+    event.preventDefault();
+    teacherFullPrivacy.hidden = false;
+    event.currentTarget.setAttribute('aria-expanded', 'true');
+    teacherFullPrivacy.focus();
+});
+teacherConsentSubmit.addEventListener('click', () => {
+    if (!teacherConsentCheckbox.checked || registroEnCurso) return;
+    consentimientoDocenteAceptado = true;
+    teacherConsentValue.value = '1';
+    registerForm.elements.acepta_privacidad.checked = true;
+    teacherConsentDialog.close('accepted');
+    registerForm.requestSubmit(registerSubmit);
+});
+
 registerForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!registrationEnabled) return;
+    if (!registrationEnabled || registroEnCurso) return;
     registroIntentado = true;
     status.textContent = '';
     mostrarErrorFormulario('');
@@ -227,8 +254,23 @@ registerForm.addEventListener('submit', async event => {
         camposActivosRegistro()[primero]().focus();
         return;
     }
+    if (teacherRegistration && !consentimientoDocenteAceptado) {
+        if (!teacherConsentDialog.open) {
+            teacherConsentCheckbox.checked = false;
+            teacherConsentSubmit.disabled = true;
+            teacherFullPrivacy.hidden = true;
+            document.getElementById('teacher-full-privacy-link').setAttribute('aria-expanded', 'false');
+            if (typeof teacherConsentDialog.showModal !== 'function') {
+                mostrarErrorFormulario('Este navegador no admite el diálogo seguro de autorización. Actualízalo para continuar.');
+                return;
+            }
+            teacherConsentDialog.showModal();
+        }
+        return;
+    }
     const values = Object.fromEntries(new FormData(registerForm));
     values.acepta_privacidad = registerForm.elements.acepta_privacidad.checked;
+    registroEnCurso = true;
     registerSubmit.disabled = true;
     try {
         let result;
@@ -257,14 +299,17 @@ registerForm.addEventListener('submit', async event => {
                 }
             }
             const camposActivos = camposActivosRegistro();
-            const primeroServidor = Object.keys(error.errores).find(nombre => nombre in camposActivos);
+            const primeroServidor = Object.keys(error.errores).find(nombre =>
+                nombre in camposActivos && document.getElementById(`error-${nombre}`)
+            );
             if (primeroServidor) camposActivos[primeroServidor]().focus();
             else mostrarErrorFormulario(error.message);
         } else {
             mostrarErrorFormulario(error.message || 'No se pudo conectar con el servidor.');
         }
     } finally {
-        registerSubmit.disabled = false;
+        registroEnCurso = false;
+        registerSubmit.disabled = !registrationEnabled;
     }
 });
 
@@ -291,7 +336,6 @@ async function refresh() {
     registrationRoles = new Set(roles);
     const teacherOption = document.getElementById('register-teacher-role');
     const teacherRegistrationEnabled = registrationRoles.has('docente');
-    window.evaluaEduDocenteConCarga = data.carga_documentos_docentes === true;
     teacherOption.hidden = !teacherRegistrationEnabled;
     teacherOption.disabled = !teacherRegistrationEnabled;
     document.getElementById('teacher-registration-note').hidden = teacherRegistrationEnabled;
@@ -299,7 +343,6 @@ async function refresh() {
         registerForm.elements.rol.value = '';
         registerForm.elements.rol.dispatchEvent(new Event('change', {bubbles: true}));
     }
-    actualizarFormularioDocente();
     if (data.usuario && !data.mensaje) {
         openDashboard(data.panel);
         return;
@@ -318,11 +361,12 @@ async function refresh() {
     registrationEnabled = registrationRoles.has('estudiante');
     registrationReady = true;
     document.getElementById('privacy').textContent = notice;
-    privacyBox.hidden = !registrationEnabled;
+    teacherFullPrivacyText.textContent = notice;
     registerForm.elements.acepta_privacidad.disabled = !registrationEnabled;
-    registerForm.elements.acepta_privacidad.required = true;
+    registerForm.elements.acepta_privacidad.required = registrationEnabled;
     registerForm.elements.acepta_privacidad.checked = true;
     registerSubmit.disabled = !registrationEnabled;
+    actualizarFormularioDocente();
     if (!data.usuario && data.union_pendiente) {
         const {clase, docente, codigo} = data.union_pendiente;
         return `Inicia sesión o crea tu cuenta de estudiante para unirte a «${clase}» (${docente}, código ${codigo}).`;

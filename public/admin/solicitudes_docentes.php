@@ -125,10 +125,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ((int)$solicitud['solicitante_id'] === (int)$usuario['id']) {
                 throw new InvalidArgumentException('No puedes revisar ni decidir tu propia solicitud.');
             }
-            if (!empty($solicitud['documento_eliminar_pendiente'])) {
-                throw new InvalidArgumentException('Resuelve primero la eliminación pendiente del documento privado.');
-            }
-
             $estadoNuevo = match ($action) {
                 'aprobar' => 'aprobada',
                 'rechazar' => 'rechazada',
@@ -164,23 +160,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int)$usuario['id'],
                 (int)$id,
             ]);
-            if (in_array($estadoNuevo, ['aprobada', 'rechazada'], true)
-                && is_string($solicitud['documento_ruta'])) {
-                $encolarEliminacion = $conexion->prepare(
-                    'UPDATE solicitudes_docentes
-                     SET documento_eliminar_pendiente = documento_ruta,
-                         documento_ruta = NULL, documento_mime = NULL,
-                         documento_sha256 = NULL, documento_bytes = NULL
-                     WHERE id = ?'
-                );
-                $encolarEliminacion->execute([(int)$id]);
-                registrarHistorialSolicitudDocente(
-                    $conexion,
-                    (int)$id,
-                    (int)$usuario['id'],
-                    'documento_eliminacion_pendiente'
-                );
-            }
             $accionHistorial = match ($action) {
                 'aprobar' => 'aprobada',
                 'rechazar' => 'rechazada',
@@ -224,22 +203,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $resultadoCorreo = false;
             }
 
-            $resultadoEliminacion = true;
-            if (in_array($estadoNuevo, ['aprobada', 'rechazada'], true)) {
-                try {
-                    $resultadoEliminacion = resolverDocumentoPendienteEliminacion(
-                        $conexion,
-                        (int)$id,
-                        (int)$usuario['id']
-                    );
-                } catch (Throwable) {
-                    $resultadoEliminacion = false;
-                }
-                if (!$resultadoEliminacion) {
-                    error_log('No se pudo eliminar un documento docente después de la decisión.');
-                }
-            }
-
             $mensajes = [
                 'aprobada' => 'La solicitud fue aprobada y el rol docente quedó activado.',
                 'rechazada' => 'La solicitud fue rechazada y los permisos docentes permanecen bloqueados.',
@@ -248,9 +211,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensaje = $mensajes[$estadoNuevo];
             if (!$resultadoCorreo) {
                 $mensaje .= ' No se pudo enviar el correo al solicitante.';
-            }
-            if (!$resultadoEliminacion) {
-                $mensaje .= ' No se pudo eliminar el documento privado; requiere revisión técnica.';
             }
             $_SESSION['mensaje_solicitudes_docentes'] = $mensaje;
         } else {

@@ -155,7 +155,7 @@ ejecutarPrueba('2. API REST', 'El registro docente público respeta el entorno c
 });
 
 ejecutarPrueba('2. API REST', 'Validación de solicitud docente y consentimiento informado', function() {
-    $valid = validarDatosSolicitudDocente([
+    $input = [
         'institucion' => 'INEM Julián Motta Salas',
         'institucion_origen' => 'manual',
         'confirmar_institucion_manual' => '1',
@@ -163,11 +163,13 @@ ejecutarPrueba('2. API REST', 'Validación de solicitud docente y consentimiento
         'region' => 'Huila',
         'ciudad' => 'Neiva',
         'area_ensenanza' => 'Matemáticas',
-        'modo_verificacion' => 'institucion',
         'acepta_datos_docente' => '1',
-    ]);
+    ];
+    $valid = validarDatosSolicitudDocente($input);
     afirmar($valid['errors'] === [], 'Una solicitud institucional completa debe ser válida');
     afirmar($valid['values']['institucion_origen'] === 'manual', 'La institución ingresada manualmente debe conservar su origen');
+    afirmar($valid['values']['modo_verificacion'] === 'institucion', 'La verificación institucional debe establecerse automáticamente');
+    afirmar($valid['values']['tipo_acreditacion'] === null, 'La solicitud institucional no debe requerir documentos');
 
     $invalid = validarDatosSolicitudDocente([
         'institucion' => 'INEM',
@@ -180,6 +182,16 @@ ejecutarPrueba('2. API REST', 'Validación de solicitud docente y consentimiento
     ]);
     afirmar(isset($invalid['errors']['confirmar_institucion_manual']), 'El ingreso manual debe confirmarse');
     afirmar(isset($invalid['errors']['acepta_datos_docente']), 'El consentimiento informado es obligatorio');
+
+    $documentMode = $input;
+    $documentMode['modo_verificacion'] = 'documento';
+    $documentRejected = validarDatosSolicitudDocente($documentMode);
+    afirmar(isset($documentRejected['errors']['modo_verificacion']), 'El backend debe rechazar el método documental');
+    afirmar(
+        consentimientoDocenteTexto() === 'Autorizas el tratamiento de tus datos personales para gestionar tu cuenta y verificar tu vinculación docente',
+        'El texto registrado debe coincidir con la autorización resumida'
+    );
+    afirmar(VERSION_CONSENTIMIENTO_DOCENTE === 'docente-verificacion-v2', 'La nueva autorización debe tener una versión registrada');
 });
 
 ejecutarPrueba('2. API REST', 'Tokens y tipos de institución no conceden privilegios', function() {
@@ -188,14 +200,14 @@ ejecutarPrueba('2. API REST', 'Tokens y tipos de institución no conceden privil
     afirmar(!in_array('administrador', publicRegistrationRoles(), true), 'El registro público nunca debe incluir el rol administrador');
 });
 
-ejecutarPrueba('2. API REST', 'La carga documental en producción permanece deshabilitada por defecto', function() {
+ejecutarPrueba('2. API REST', 'La carga documental permanece deshabilitada en todos los entornos', function() {
     global $config;
     $configOriginal = $config;
     try {
-        $config = ['environment' => 'production'];
-        afirmar(!cargasDocumentosDocentesHabilitadas(), 'Producción debe requerir una habilitación explícita del almacenamiento privado');
-        $config = ['environment' => 'development'];
-        afirmar(cargasDocumentosDocentesHabilitadas(), 'Desarrollo permite la carga cuando el servidor puede validar MIME');
+        $config = ['environment' => 'production', 'teacher_document_storage_enabled' => true];
+        afirmar(!cargasDocumentosDocentesHabilitadas(), 'La carga documental debe permanecer deshabilitada en producción');
+        $config = ['environment' => 'development', 'teacher_document_storage_enabled' => true];
+        afirmar(!cargasDocumentosDocentesHabilitadas(), 'La carga documental debe permanecer deshabilitada también en desarrollo');
     } finally {
         $config = $configOriginal;
     }
