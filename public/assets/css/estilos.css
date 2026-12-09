@@ -1468,3 +1468,130 @@ textarea.form-control { min-height: 0; }
 @media (max-width: 575.98px) {
     .auth-page #register .teacher-registration-fields { padding: .75rem; }
 }
+
+
+/* =========================================
+   GESTION DE USUARIOS V6
+   ========================================= */
+
+.user-list-admin {
+    container-type: inline-size;
+    display: grid;
+    gap: 14px;
+}
+
+.user-list-admin .user-card {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        320px
+        130px;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    margin: 0;
+}
+
+.user-list-admin .user-card-info {
+    min-width: 0;
+    width: 100%;
+}
+
+.user-list-admin .user-card-info > div {
+    min-width: 0;
+}
+
+.user-list-admin .user-card h2,
+.user-list-admin .user-card p {
+    overflow-wrap: anywhere;
+}
+
+.user-list-admin .role-form {
+    display: grid;
+    grid-template-columns: 160px 150px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+}
+
+.user-list-admin .role-form .form-select,
+.user-list-admin .role-form .edu-select-wrapper {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.user-list-admin .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: .85rem;
+    white-space: nowrap;
+    border-radius: 14px;
+}
+
+.user-list-admin .usuario-protegido {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    width: 100%;
+    padding: 10px;
+    color: var(--texto-suave);
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.user-list-admin .user-card:hover {
+    transform: none;
+}
+
+/* Pantallas con poco espacio */
+
+@container (max-width: 800px) {
+    .user-list-admin .user-card {
+        grid-template-columns: minmax(0, 1fr) 130px;
+    }
+
+    .user-list-admin .user-card-info {
+        grid-column: 1 / -1;
+    }
+
+    .user-list-admin .role-form {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+    }
+}
+
+/* Celulares */
+
+@container (max-width: 480px) {
+    .user-list-admin .user-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .user-list-admin .role-form {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+    }
+
+    .user-list-admin .usuario-protegido {
+        width: 100%;
+    }
+
+    .user-list-admin .btn {
+        font-size: .78rem;
+        padding: 8px;
+    }
+}

@@ -33,7 +33,7 @@ if ($usuario['rol'] === 'administrador') {
 $enlacesMenu = match ($usuario['rol']) {
     'administrador' => [
         ['inicio', 'dashboard.php', 'Inicio', 'bi-house-door'],
-        ['usuarios', 'usuarios.php', 'Gestionar roles', 'bi-people'],
+        ['usuarios', 'usuarios.php', 'Gestionar usuarios', 'bi-people'],
         ['solicitudes_docentes', 'solicitudes_docentes.php', 'Solicitudes docentes', 'bi-bell'],
         ['clases', 'clases.php', 'Clases', 'bi-easel'],
     ],
@@ -87,7 +87,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="../assets/css/estilos.css?v=docente-sin-documentos-20261204-v2" rel="stylesheet">
+    <link href="../assets/css/estilos.css?v=evaluaedu-usuarios-v6" rel="stylesheet">
     <script src="../assets/js/panel.js" defer></script>
     <script src="../assets/js/confirmacion.js" defer></script>
     <script src="../assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
@@ -200,8 +200,8 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
             <?php if (isset($vista)): ?>
                 <?php require $vista; ?>
             <?php elseif (isset($usuarios)): ?>
-                <p class="text-secondary">Selecciona un rol para cada cuenta. Debe permanecer al menos un administrador activo.</p>
-                <div class="user-list">
+                <p class="text-secondary">Administra los roles y elimina cuentas cuando sea necesario. Las cuentas administrativas están protegidas.</p>
+                <div class="user-list user-list-admin">
                     <?php foreach ($usuarios as $cuenta): ?>
                         <?php $idCuenta = escapar((string)$cuenta['id']); $activa = (int)$cuenta['activo'] === 1; ?>
                         <section class="info-card user-card card-hover">
@@ -224,6 +224,15 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                                 </select>
                                 <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Guardar rol</button>
                             </form>
+                            <?php if ($usuario['rol'] === 'administrador' && in_array($cuenta['rol'], ['estudiante', 'docente'], true) && (int)$cuenta['id'] !== (int)$usuario['id']): ?>
+                                <button type="button" class="btn btn-outline-danger" data-eliminar-id="<?= $idCuenta ?>" data-eliminar-nombre="<?= escapar($cuenta['nombre']) ?>" disabled>
+                                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Eliminar
+                                </button>
+                            <?php else: ?>
+                                <span class="usuario-protegido">
+                                    <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Protegido
+                                </span>
+                            <?php endif; ?>
                         </section>
                     <?php endforeach; ?>
                     <?php if (!$usuarios): ?><p>No hay usuarios en esta página.</p><?php endif; ?>
@@ -259,5 +268,24 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
         <button type="submit" value="confirmar" class="confirmacion-aceptar" id="confirmacion-aceptar">Continuar</button>
     </form>
 </dialog>
+<?php if (isset($usuarios) && $usuario['rol'] === 'administrador'): ?>
+<dialog class="confirmacion" id="dialogo-eliminar-usuario" aria-labelledby="eliminar-titulo" aria-describedby="eliminar-aviso">
+    <div class="confirmacion-icono text-danger" aria-hidden="true"><i class="bi bi-trash3"></i></div>
+    <h2 id="eliminar-titulo">Eliminar usuario definitivamente</h2>
+    <p class="mb-2">Cuenta: <strong id="eliminar-nombre"></strong></p>
+    <p id="eliminar-aviso">Esta acción es irreversible. Se eliminará la cuenta, sus clases, evaluaciones, preguntas, intentos, respuestas, calificaciones, inscripciones y solicitudes. También se perderán los resultados de otros estudiantes en las evaluaciones eliminadas. Las cuentas con fotos o documentos pendientes de gestionar deberán revisarse previamente.</p>
+    <form method="post" action="usuarios.php" id="form-eliminar-usuario" class="mt-3">
+        <input type="hidden" name="csrf" value="<?= escapar(csrfToken()) ?>">
+        <input type="hidden" name="accion" value="eliminar">
+        <input type="hidden" name="usuario_id" id="eliminar-id">
+        <label class="form-label" for="eliminar-confirmacion">Escribe ELIMINAR para confirmar</label>
+        <input class="form-control" id="eliminar-confirmacion" name="confirmacion" required pattern="ELIMINAR" autocomplete="off" spellcheck="false">
+        <div class="confirmacion-acciones">
+            <button type="button" class="btn btn-outline-primary" id="eliminar-cancelar" autofocus>Cancelar</button>
+            <button type="submit" class="btn btn-danger" id="eliminar-enviar" disabled>Eliminar definitivamente</button>
+        </div>
+    </form>
+</dialog>
+<?php endif; ?>
 </body>
 </html>
