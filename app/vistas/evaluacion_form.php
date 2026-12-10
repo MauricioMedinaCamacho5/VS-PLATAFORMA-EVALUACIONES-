@@ -91,8 +91,9 @@ span.flatpickr-weekday {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
 }
 </style>
-<p><a class="btn btn-sm btn-outline-primary" href="evaluaciones.php"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a Mis evaluaciones</a></p>
+<p><a class="btn btn-sm btn-outline-primary" href="<?= escapar($volverClase) ?>"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver</a></p>
 
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php'; ?>
 <?php if ($errores): ?>
     <div class="alert alert-danger" role="alert">
         <strong>Revisa los datos del formulario:</strong>
@@ -108,6 +109,7 @@ span.flatpickr-weekday {
 
 <form class="card-ui evaluacion-form" method="post" action="evaluacion_form.php" novalidate>
     <input type="hidden" name="csrf" value="<?= escapar(csrfToken()) ?>">
+    <?php if ($claseContexto): ?><input type="hidden" name="clase" value="<?= (int)$claseContexto['id'] ?>"><input type="hidden" name="modo" value="<?= escapar($modo) ?>"><?php endif; ?>
     <?php if ($editando): ?><input type="hidden" name="id" value="<?= (int)$evaluacionId ?>"><?php endif; ?>
 
     <div class="mb-3">
@@ -200,6 +202,9 @@ span.flatpickr-weekday {
         </div>
     </div>
 
+    <?php if ($claseContexto): ?>
+        <div class="asignacion mt-4"><i class="bi bi-easel me-2"></i>Clase asignada: <strong><?= escapar($claseContexto['nombre']) ?></strong></div>
+    <?php else: ?>
     <fieldset class="mt-4 asignacion"<?= $describe('clases') ?>>
         <legend class="form-label fs-6 fw-semibold mb-1"><i class="bi bi-easel me-1" aria-hidden="true"></i>¿En qué clases?</legend>
         <p class="form-text mt-0 mb-3">Los estudiantes de las clases marcadas la verán cuando esté <strong>publicada</strong>.</p>
@@ -221,9 +226,11 @@ span.flatpickr-weekday {
         <?php endif; ?>
         <?= $error('clases') ?>
     </fieldset>
+    <?php endif; ?>
 
     <fieldset class="mt-4">
         <legend class="form-label fs-6 fw-semibold mb-2">Opciones de publicación y examen</legend>
+        <?php if ($editando): ?>
         <div class="form-check form-switch mb-3 p-3 px-4 rounded-3 border bg-light">
             <input class="form-check-input" type="checkbox" role="switch" id="publicada" name="publicada" value="1"<?= ($publicada ?? true) ? ' checked' : '' ?>>
             <label class="form-check-label fw-semibold" for="publicada">
@@ -231,6 +238,7 @@ span.flatpickr-weekday {
                 <span class="d-block text-secondary small fw-normal">Los estudiantes de las clases asignadas podrán presentarla de inmediato cuando llegue la fecha y hora de apertura fijada arriba.</span>
             </label>
         </div>
+        <?php else: ?><p class="text-secondary small">Se guardará como borrador. Añade y revisa las preguntas antes de publicar.</p><?php endif; ?>
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="orden_aleatorio" name="orden_aleatorio" value="1"<?= $valores['orden_aleatorio'] ? ' checked' : '' ?>>
             <label class="form-check-label" for="orden_aleatorio">Mostrar las preguntas en orden aleatorio</label>
@@ -244,8 +252,8 @@ span.flatpickr-weekday {
     <p class="form-text mt-3 mb-0"><span aria-hidden="true">*</span> Campos obligatorios. Horarios sincronizados con la hora oficial de Colombia.</p>
 
     <div class="d-flex flex-wrap gap-2 mt-4">
-        <button class="btn btn-primary" type="submit"><?= $editando ? 'Guardar cambios' : 'Guardar evaluación' ?></button>
-        <a class="btn btn-outline-secondary" href="evaluaciones.php">Cancelar</a>
+        <button class="btn btn-primary" type="submit"><?= $editando ? 'Guardar cambios' : ($modo === 'ia' ? 'Continuar a generar con IA' : 'Continuar a preguntas') ?></button>
+        <a class="btn btn-outline-secondary" href="<?= escapar($volverClase) ?>">Cancelar</a>
     </div>
 </form>
 

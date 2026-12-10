@@ -9,13 +9,17 @@ $invalido = static fn(string $nombre): string => isset($errores[$nombre]) ? ' is
 require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
 ?>
 <div class="d-flex flex-wrap gap-2 mb-3">
-    <a class="btn btn-sm btn-outline-primary" href="evaluaciones.php"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Mis evaluaciones</a>
+    <a class="btn btn-sm btn-outline-primary" href="<?= escapar($volverClase) ?>"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver</a>
     <a class="btn btn-sm btn-outline-primary" href="evaluacion_form.php?id=<?= $idEval ?>"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar datos de la evaluación</a>
     <?php if (!$bloqueada): ?>
         <a class="btn btn-sm btn-primary ms-sm-auto" href="ia.php?evaluacion=<?= $idEval ?>"><i class="bi bi-stars me-1" aria-hidden="true"></i>Generar con IA</a>
     <?php endif; ?>
 </div>
 
+<section class="card-ui mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div><strong><?= (int)$evaluacion['publicada'] === 1 ? 'Evaluación publicada' : 'Evaluación en borrador' ?></strong><p class="text-secondary small mb-0">Revisa las preguntas antes de publicar.</p></div>
+    <form method="post" action="evaluaciones.php"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= $idEval ?>"><input type="hidden" name="desde_preguntas" value="1"><button class="btn btn-primary" name="accion" value="<?= (int)$evaluacion['publicada'] === 1 ? 'despublicar' : 'publicar' ?>" type="submit" <?= !(int)$evaluacion['publicada'] && (!$preguntas || !$clasesAsignadas) ? 'disabled' : '' ?>><?= (int)$evaluacion['publicada'] === 1 ? 'Despublicar' : 'Publicar evaluación' ?></button></form>
+</section>
 <?php if ($bloqueada): ?>
     <div class="alert alert-warning"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Ya hay estudiantes que presentaron esta evaluación: las preguntas quedan bloqueadas para no alterar sus notas.</div>
 <?php endif; ?>

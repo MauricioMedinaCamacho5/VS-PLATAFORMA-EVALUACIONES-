@@ -24,7 +24,7 @@ $csrf = escapar(csrfToken());
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <p class="mb-0 text-secondary">Solo ves las evaluaciones que has creado tú.</p>
-    <a class="btn btn-primary" href="evaluacion_form.php"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva evaluación</a>
+    <a class="btn btn-primary" href="clases.php"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ir a mis clases</a>
 </div>
 
 <?php if (!$evaluaciones): ?>
@@ -32,7 +32,7 @@ $csrf = escapar(csrfToken());
         <span class="empty-icon" aria-hidden="true"><i class="bi bi-journal-plus"></i></span>
         <h2>Aún no tienes evaluaciones</h2>
         <p>Crea la primera: se guardará como borrador y podrás publicarla cuando esté lista.</p>
-        <a class="btn btn-primary btn-lg" href="evaluacion_form.php"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Crear mi primera evaluación</a>
+        <a class="btn btn-primary btn-lg" href="clases.php"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Ir a mis clases</a>
     </section>
 <?php else: ?>
     <div class="card-ui table-card table-responsive">

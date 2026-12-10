@@ -26,6 +26,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
     </div>
 <?php endif; ?>
 
+<p><a class="btn btn-sm btn-outline-primary" href="preguntas.php?evaluacion=<?= $destinoId ?>"><i class="bi bi-arrow-left me-1"></i>Volver a la evaluación</a></p>
 <form class="ia-form" id="form-ia" method="post" action="ia.php" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="csrf" value="<?= escapar(csrfToken()) ?>">
     <input type="hidden" name="fuente" id="fuente" value="<?= escapar($activa) ?>">
@@ -107,18 +108,9 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
             <section class="card-ui" aria-labelledby="opciones-titulo">
                 <h2 class="card-title-ui mb-3" id="opciones-titulo"><i class="bi bi-sliders" aria-hidden="true"></i>Opciones</h2>
 
-                <label class="form-label" for="evaluacion">Evaluación de destino</label>
-                <select class="form-select<?= $invalido('evaluacion') ?>" id="evaluacion" name="evaluacion"<?= $describe('evaluacion') ?>>
-                    <option value="">Elige una evaluación</option>
-                    <?php foreach ($evaluaciones as $evaluacion): ?>
-                        <?php $eid = (int)$evaluacion['id']; $editable = isset($evaluacionesEditables[$eid]); ?>
-                        <option value="<?= $eid ?>"<?= $valores['evaluacion'] === (string)$eid && $editable ? ' selected' : '' ?><?= $editable ? '' : ' disabled' ?>>
-                            <?= escapar($evaluacion['titulo']) ?><?= $editable ? '' : ' (ya tiene intentos)' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="asignacion mb-3"><span class="text-secondary small">Evaluación de destino</span><strong class="d-block"><?= escapar($evaluacionDestinoTitulo) ?></strong></div>
+                <input type="hidden" name="evaluacion" id="evaluacion" value="<?= $destinoId ?>">
                 <?= $error('evaluacion') ?>
-                <?php if (!$evaluaciones): ?><p class="small text-secondary mt-1 mb-0">Primero <a href="evaluacion_form.php">crea una evaluación</a>.</p><?php endif; ?>
 
                 <div class="row g-3 mt-0">
                     <div class="col-6">

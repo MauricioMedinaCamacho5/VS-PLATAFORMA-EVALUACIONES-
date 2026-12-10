@@ -21,6 +21,20 @@ function iniciales(string $nombre): string
     return mb_strtoupper($letras, 'UTF-8');
 }
 
+// Identificación visual de pruebas: nunca concede permisos de acceso.
+$entornoPruebasLocal = PHP_SAPI === 'cli-server'
+    && getenv('EVALUAEDU_PRUEBAS_LOCAL') === '1'
+    && ($_SERVER['REMOTE_ADDR'] ?? '') === '127.0.0.1'
+    && ($_SERVER['HTTP_HOST'] ?? '') === '127.0.0.1:8001'
+    && !isset($_SERVER['HTTP_FORWARDED'])
+    && !isset($_SERVER['HTTP_X_FORWARDED_FOR'])
+    && !isset($_SERVER['HTTP_X_FORWARDED_HOST'])
+    && !isset($_SERVER['HTTP_X_FORWARDED_PROTO']);
+$sesionDePrueba = $entornoPruebasLocal
+    && in_array($usuario['rol'], ['docente', 'estudiante'], true)
+    && (int)($_SESSION['evaluaedu_prueba_usuario'] ?? 0) === (int)$usuario['id']
+    && ($_SESSION['evaluaedu_prueba_rol'] ?? null) === $usuario['rol'];
+
 $seccion = $seccion ?? (isset($usuarios) ? 'usuarios' : 'inicio');
 $solicitudesDocentesPendientes = 0;
 if ($usuario['rol'] === 'administrador') {
@@ -40,8 +54,6 @@ $enlacesMenu = match ($usuario['rol']) {
     'docente' => [
         ['inicio', 'dashboard.php', 'Inicio', 'bi-house-door'],
         ['clases', 'clases.php', 'Mis clases', 'bi-easel'],
-        ['evaluaciones', 'evaluaciones.php', 'Mis evaluaciones', 'bi-clipboard-check'],
-        ['ia', 'ia.php', 'Generar con IA', 'bi-stars', 'bi-stars'],
         ['banco', 'banco.php', 'Banco de preguntas', 'bi-file-earmark-text'],
         ['resultados', 'resultados.php', 'Resultados', 'bi-bar-chart-line'],
     ],
@@ -119,6 +131,23 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                     <?php endif; ?>
                 </a>
             <?php endforeach; ?>
+            <?php if ($entornoPruebasLocal && $usuario['rol'] === 'administrador'): ?>
+                <span class="menu-titulo mt-3">Desarrollo local</span>
+                <a class="menu-link" href="/__pruebas">
+                    <i class="bi bi-tools" aria-hidden="true"></i>
+                    <span>Modo de pruebas</span>
+                </a>
+            <?php elseif ($sesionDePrueba): ?>
+                <span class="menu-titulo mt-3">Entorno de pruebas</span>
+                <a class="menu-link" href="/__pruebas">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                    <span>Cambiar perfil de prueba</span>
+                </a>
+                <a class="menu-link" href="/__pruebas?perfil=administrador">
+                    <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
+                    <span>Volver a administración</span>
+                </a>
+            <?php endif; ?>
         </nav>
 
         <a class="sidebar-user text-decoration-none text-reset" href="perfil.php" title="Editar mi perfil">
@@ -164,6 +193,12 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
         </header>
 
         <main class="content" id="contenido" tabindex="-1">
+            <?php if ($sesionDePrueba): ?>
+                <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="status">
+                    <i class="bi bi-tools" aria-hidden="true"></i>
+                    <span><strong>Modo de pruebas activo</strong> · Perfil: <?= escapar($rolVisible) ?> · Los cambios se guardan en la base local.</span>
+                </div>
+            <?php endif; ?>
             <div class="page-header">
                 <h1><?= escapar($titulo) ?></h1>
                 <?php if (!empty($subtitulo)): ?><p class="page-subtitle"><?= escapar($subtitulo) ?></p><?php endif; ?>

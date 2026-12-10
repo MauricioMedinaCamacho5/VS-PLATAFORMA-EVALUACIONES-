@@ -27,6 +27,16 @@ if ($idRecibido !== '') {
 $errores = [];
 try {
     $clasesPropias = clasesDelDocente($db, $docenteId);
+    $claseContexto = null;
+    $modo = ($metodo === 'POST' ? ($_POST['modo'] ?? '') : ($_GET['modo'] ?? '')) === 'ia' ? 'ia' : 'manual';
+    if ($evaluacionId === null) {
+        $cid = leerId($metodo === 'POST' ? ($_POST['clase'] ?? null) : ($_GET['clase'] ?? null));
+        foreach ($clasesPropias as $c) {
+            if ((int)$c['id'] === $cid) { $claseContexto = $c; break; }
+        }
+        if ($claseContexto === null) redirigirConMensaje('clases.php', 'Selecciona una de tus clases para crear una evaluación.', 'info');
+    }
+    $volverClase = $claseContexto ? 'clase.php?id=' . (int)$claseContexto['id'] : 'evaluaciones.php';
     $existente = $evaluacionId === null ? null : buscarEvaluacionPropia($db, $evaluacionId, $docenteId);
     if ($evaluacionId !== null && $existente === null) {
         redirigirConMensaje('evaluaciones.php', 'La evaluación no existe o no te pertenece.', 'danger');
@@ -39,7 +49,7 @@ try {
     if ($metodo === 'POST') {
         verificarCsrfFormulario();
         [$valores, $datos, $errores] = validarEvaluacion($_POST);
-        [$claseIds, $errorClases] = leerClasesSeleccionadas($_POST['clases'] ?? null, $clasesPropias);
+        [$claseIds, $errorClases] = $claseContexto ? [[(int)$claseContexto['id']], null] : leerClasesSeleccionadas($_POST['clases'] ?? null, $clasesPropias);
         $valores['clases'] = $claseIds;
         if ($errorClases !== null) {
             $errores['clases'] = $errorClases;
@@ -47,7 +57,13 @@ try {
 
         if (!$errores) {
             $db->beginTransaction();
-            $publicada = isset($_POST['publicada']) && (int)$_POST['publicada'] === 1 ? 1 : 0;
+            $publicada = $evaluacionId !== null && isset($_POST['publicada']) && (int)$_POST['publicada'] === 1 ? 1 : 0;
+            if ($claseContexto) {
+                $lock = $db->prepare('SELECT id FROM clases WHERE id = ? AND docente_id = ? FOR UPDATE');
+                $lock->execute([$claseContexto['id'], $docenteId]);
+                if (!$lock->fetchColumn()) { $db->rollBack(); redirigirConMensaje('clases.php', 'La clase ya no está disponible.', 'warning'); }
+                $lock->closeCursor();
+            }
             if ($evaluacionId === null) {
                 $db->prepare(
                     'INSERT INTO evaluaciones (docente_id, titulo, descripcion, tiempo_minutos, apertura, cierre,
@@ -67,13 +83,18 @@ try {
                 $mensaje = $publicada === 1
                     ? 'Evaluación creada y publicada con éxito.'
                     : 'Evaluación creada como borrador.';
-                redirigirConMensaje('evaluaciones.php', $mensaje);
+                redirigirConMensaje(($modo === 'ia' ? 'ia.php?evaluacion=' : 'preguntas.php?evaluacion=') . $nuevoId, $mensaje);
             }
 
             $anterior = buscarEvaluacionPropia($db, $evaluacionId, $docenteId, true);
             if ($anterior === null) {
                 $db->rollBack();
                 redirigirConMensaje('evaluaciones.php', 'La evaluación no existe o no te pertenece.', 'danger');
+            }
+            if ($publicada && !(int)$anterior['publicada']) {
+                $q = $db->prepare('SELECT COUNT(*) FROM preguntas WHERE evaluacion_id = ?');
+                $q->execute([$evaluacionId]);
+                if (!(int)$q->fetchColumn() || !$claseIds) { $db->rollBack(); redirigirConMensaje('preguntas.php?evaluacion=' . $evaluacionId, 'Agrega preguntas y asigna una clase antes de publicar.', 'warning'); }
             }
             $cambios = camposModificados($anterior, $datos);
             if ((int)$anterior['publicada'] !== $publicada) {
@@ -114,9 +135,10 @@ try {
 }
 
 $editando = $evaluacionId !== null;
-$publicada = $editando ? ((int)$existente['publicada'] === 1) : true;
+$publicada = $editando ? ((int)$existente['publicada'] === 1) : false;
 $titulo = $editando ? 'Editar evaluación' : 'Nueva evaluación';
-$seccion = 'evaluaciones';
+$seccion = 'clases';
+$mensaje = tomarMensaje();
 $vista = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'vistas'
     . DIRECTORY_SEPARATOR . 'evaluacion_form.php';
 require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'dashboard.php';

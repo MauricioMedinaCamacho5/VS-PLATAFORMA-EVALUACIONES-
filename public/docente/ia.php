@@ -37,6 +37,12 @@ foreach ($evaluaciones as $evaluacion) {
     }
 }
 
+$destinoId = leerId($_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['evaluacion'] ?? null) : ($_GET['evaluacion'] ?? null));
+if ($destinoId === null || !isset($evaluacionesEditables[$destinoId])) {
+    redirigirConMensaje('clases.php', 'Abre una evaluación editable desde tus clases para generar preguntas.', 'info');
+}
+$evaluacionDestinoTitulo = $evaluacionesEditables[$destinoId];
+$valores['evaluacion'] = (string)$destinoId;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Si el archivo supera post_max_size, PHP descarta todo el POST (también el token CSRF).
     if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
@@ -171,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $mensaje = tomarMensaje();
 $titulo = 'Generar preguntas con IA';
 $subtitulo = 'La IA propone las preguntas; tú las revisas y apruebas antes de guardarlas.';
-$seccion = 'ia';
+$seccion = 'clases';
 $scripts = ['../assets/js/ia.js'];
 $vista = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'vistas'
     . DIRECTORY_SEPARATOR . 'docente_ia.php';

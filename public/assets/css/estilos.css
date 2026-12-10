@@ -1595,3 +1595,34 @@ textarea.form-control { min-height: 0; }
         padding: 8px;
     }
 }
+
+/* EvaluaEdu - Ajuste definitivo del menu lateral */
+.sidebar .menu {
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 6px 5px 12px;
+    margin-inline: -5px;
+}
+.sidebar .menu::-webkit-scrollbar { display: none; }
+.sidebar .menu-link {
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+.sidebar a.menu-link:hover { transform: none; }
+.sidebar .menu-link > i { flex-shrink: 0; }
+.sidebar .menu-link > span:not(.notification-badge) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.sidebar .notification-badge { flex-shrink: 0; }
+.sidebar .sidebar-brand,
+.sidebar .sidebar-user { flex-shrink: 0; min-width: 0; }
+.sidebar .sidebar-user-info { overflow-wrap: anywhere; }
+@media (max-width: 991.98px) {
+    .sidebar .sidebar-brand { padding-right: 46px; }
+    .sidebar .sidebar-brand > span { min-width: 0; overflow-wrap: anywhere; }
+}

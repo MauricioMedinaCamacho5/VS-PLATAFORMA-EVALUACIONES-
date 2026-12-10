@@ -24,18 +24,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirigirConMensaje('evaluaciones.php', 'La evaluación no existe o no te pertenece.', 'danger');
         }
 
+        $retorno = 'evaluaciones.php';
+        $cid = leerId($_POST['clase'] ?? null);
+        if ($cid !== null && in_array($cid, idsClasesAsignadas($db, $id), true)) {
+            $q = $db->prepare('SELECT id FROM clases WHERE id = ? AND docente_id = ?');
+            $q->execute([$cid, $docenteId]);
+            if ($q->fetchColumn()) $retorno = 'clase.php?id=' . $cid;
+        }
+        if (($_POST['desde_preguntas'] ?? '') === '1') $retorno = 'preguntas.php?evaluacion=' . $id;
         if ($accion === 'publicar' || $accion === 'despublicar') {
             $publicar = $accion === 'publicar';
             if ((int)$evaluacion['publicada'] === ($publicar ? 1 : 0)) {
                 $db->rollBack();
-                redirigirConMensaje('evaluaciones.php', $publicar ? 'La evaluación ya estaba publicada.' : 'La evaluación ya era un borrador.', 'info');
+                redirigirConMensaje($retorno, $publicar ? 'La evaluación ya estaba publicada.' : 'La evaluación ya era un borrador.', 'info');
             }
             if ($publicar) {
+                $q = $db->prepare('SELECT COUNT(*) FROM preguntas WHERE evaluacion_id = ?');
+                $q->execute([$id]);
+                if (!(int)$q->fetchColumn() || !idsClasesAsignadas($db, $id)) {
+                    $db->rollBack();
+                    redirigirConMensaje($retorno, 'Agrega preguntas y asigna una clase antes de publicar.', 'warning');
+                }
                 $cerrada = $db->prepare('SELECT cierre <= NOW() FROM evaluaciones WHERE id = ?');
                 $cerrada->execute([$id]);
                 if ((int)$cerrada->fetchColumn() === 1) {
                     $db->rollBack();
-                    redirigirConMensaje('evaluaciones.php', 'No se puede publicar: la fecha de cierre ya pasó. Edítala primero.', 'warning');
+                    redirigirConMensaje($retorno, 'No se puede publicar: la fecha de cierre ya pasó. Edítala primero.', 'warning');
                 }
             }
             $db->prepare('UPDATE evaluaciones SET publicada = ? WHERE id = ? AND docente_id = ?')
@@ -54,10 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $avisos[] = 'no tiene preguntas (los estudiantes no podrán presentarla; pulsa «Preguntas»)';
                 }
                 if ($avisos) {
-                    redirigirConMensaje('evaluaciones.php', 'Evaluación publicada, pero ' . implode(' y ', $avisos) . '.', 'warning');
+                    redirigirConMensaje($retorno, 'Evaluación publicada, pero ' . implode(' y ', $avisos) . '.', 'warning');
                 }
             }
-            redirigirConMensaje('evaluaciones.php', $publicar ? 'Evaluación publicada.' : 'Evaluación devuelta a borrador.');
+            redirigirConMensaje($retorno, $publicar ? 'Evaluación publicada.' : 'Evaluación devuelta a borrador.');
         }
 
         if ($accion === 'duplicar') {

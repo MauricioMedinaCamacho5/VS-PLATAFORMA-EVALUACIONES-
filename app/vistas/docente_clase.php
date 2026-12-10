@@ -12,6 +12,31 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
     <a class="btn btn-light btn-sm" href="clase_form.php?id=<?= $idClase ?>"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar clase</a>
 </section>
 
+<section class="mb-4" aria-labelledby="crear-eval-titulo">
+    <h2 class="card-title-ui mb-3" id="crear-eval-titulo"><i class="bi bi-clipboard-check"></i>Evaluaciones de esta clase</h2>
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-6"><a class="quick-action qa-primary card-hover" href="evaluacion_form.php?clase=<?= $idClase ?>&amp;modo=manual"><span class="qa-icon"><i class="bi bi-plus-circle"></i></span><span class="qa-text"><strong>Nueva evaluación</strong><small>Configura y añade tus preguntas</small></span></a></div>
+        <div class="col-12 col-md-6"><a class="quick-action card-hover" href="evaluacion_form.php?clase=<?= $idClase ?>&amp;modo=ia"><span class="qa-icon"><i class="bi bi-stars"></i></span><span class="qa-text"><strong>Crear con IA</strong><small>Desde un tema, texto o archivo</small></span></a></div>
+    </div>
+    <div class="card-ui">
+        <?php if (!$evaluaciones): ?><p class="text-secondary mb-0">Todavía no hay evaluaciones. Crea una con las opciones de arriba.</p><?php endif; ?>
+        <?php foreach ($evaluaciones as $evaluacion): ?>
+            <?php $eid = (int)$evaluacion['id']; ?>
+            <div class="border-bottom py-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <strong><?= escapar($evaluacion['titulo']) ?></strong>
+                    <span class="badge-estado <?= (int)$evaluacion['publicada'] === 1 ? 'badge-publicada' : 'badge-borrador' ?>"><?= (int)$evaluacion['publicada'] === 1 ? 'Publicada' : 'Borrador' ?></span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="preguntas.php?evaluacion=<?= $eid ?>"><i class="bi bi-list-check me-1"></i>Preguntas</a>
+                    <a class="btn btn-sm btn-outline-primary" href="evaluacion_form.php?id=<?= $eid ?>"><i class="bi bi-pencil me-1"></i>Editar</a>
+                    <form method="post" action="evaluaciones.php" class="m-0"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= $eid ?>"><input type="hidden" name="clase" value="<?= $idClase ?>"><button type="submit" name="accion" value="<?= (int)$evaluacion['publicada'] === 1 ? 'despublicar' : 'publicar' ?>" class="btn btn-sm btn-primary"><?= (int)$evaluacion['publicada'] === 1 ? 'Despublicar' : 'Publicar' ?></button></form>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+
 <div class="row g-4">
     <div class="col-lg-5">
         <section class="card-ui codigo-card" aria-labelledby="codigo-titulo">
@@ -53,24 +78,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'parcial_mensaje.php';
             </div>
         </section>
 
-        <section class="card-ui mt-4" aria-labelledby="evals-titulo">
-            <div class="section-header">
-                <h2 class="card-title-ui" id="evals-titulo"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Evaluaciones</h2>
-                <a class="btn btn-sm btn-outline-primary" href="evaluacion_form.php"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Nueva evaluación</span></a>
-            </div>
-            <?php if (!$evaluaciones): ?>
-                <p class="text-secondary small mb-0">Ninguna evaluación asignada. Al crear o editar una evaluación, marca esta clase.</p>
-            <?php else: ?>
-                <ul class="lista-simple">
-                    <?php foreach ($evaluaciones as $evaluacion): ?>
-                        <li>
-                            <a href="evaluacion_form.php?id=<?= (int)$evaluacion['id'] ?>"><?= escapar($evaluacion['titulo']) ?></a>
-                            <span class="badge-estado <?= (int)$evaluacion['publicada'] === 1 ? 'badge-publicada' : 'badge-borrador' ?>"><?= (int)$evaluacion['publicada'] === 1 ? 'Publicada' : 'Borrador' ?></span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </section>
+
     </div>
 
     <div class="col-lg-7">

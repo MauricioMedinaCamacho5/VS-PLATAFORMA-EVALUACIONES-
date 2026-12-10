@@ -26,6 +26,8 @@ try {
     if ($evaluacion === null) {
         redirigirConMensaje('evaluaciones.php', 'La evaluación no existe o no te pertenece.', 'danger');
     }
+    $clasesAsignadas = array_intersect(idsClasesAsignadas($db, $evaluacionId), array_map('intval', array_column(clasesDelDocente($db, $docenteId), 'id')));
+    $volverClase = $clasesAsignadas ? 'clase.php?id=' . (int)reset($clasesAsignadas) : 'evaluaciones.php';
     $bloqueada = evaluacionTieneIntentos($db, $evaluacionId);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -163,7 +165,7 @@ $puntajeTotal = array_sum(array_map(static fn(array $p): float => (float)$p['pun
 $mensaje = tomarMensaje();
 $titulo = 'Preguntas';
 $subtitulo = $evaluacion['titulo'];
-$seccion = 'evaluaciones';
+$seccion = 'clases';
 $scripts = ['../assets/js/preguntas.js'];
 $vista = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'vistas'
     . DIRECTORY_SEPARATOR . 'docente_preguntas.php';

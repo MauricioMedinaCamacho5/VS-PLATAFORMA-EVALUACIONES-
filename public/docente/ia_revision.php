@@ -189,7 +189,7 @@ $conteo = array_count_values(array_column($borrador['preguntas'], 'estado')) + [
 $mensaje = tomarMensaje();
 $titulo = 'Revisar preguntas generadas';
 $subtitulo = 'Destino: ' . $evaluacion['titulo'];
-$seccion = 'ia';
+$seccion = 'clases';
 $scripts = ['../assets/js/ia.js'];
 $vista = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'vistas'
     . DIRECTORY_SEPARATOR . 'docente_ia_revision.php';
