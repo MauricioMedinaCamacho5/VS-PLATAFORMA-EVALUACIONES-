@@ -94,6 +94,9 @@ session_set_cookie_params([
 ]);
 session_start();
 
+require_once __DIR__ . "/../includes/pruebas.php";
+validarEntornoPruebas();
+
 function requestUsesHttps(array $server): bool
 {
     $https = $server['HTTPS'] ?? null;
@@ -128,7 +131,7 @@ function db(): PDO
     global $config;
     static $pdo = null;
     if ($pdo === null) {
-        $settings = $config['db'];
+        $settings = modoPruebasActivo() ? $config['db_pruebas'] : $config['db'];
         $dsn = sprintf(
             'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
             $settings['host'],

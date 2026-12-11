@@ -131,7 +131,18 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                     <?php endif; ?>
                 </a>
             <?php endforeach; ?>
-            <?php if ($entornoPruebasLocal && $usuario['rol'] === 'administrador'): ?>
+            <?php if (modoPruebasActivo() || puedeAbrirPruebas($usuario)): ?>
+                <span class="menu-titulo mt-3">Entorno de pruebas</span>
+                <a class="menu-link" href="/admin/pruebas.php">
+                    <i class="bi bi-tools" aria-hidden="true"></i>
+                    <span><?= modoPruebasActivo() ? 'Cambiar perfil de prueba' : 'Modo de pruebas' ?></span>
+                </a>
+                <?php if (modoPruebasActivo()): ?>
+                <a class="menu-link" href="/admin/pruebas.php?perfil=administrador">
+                    <i class="bi bi-arrow-left-circle" aria-hidden="true"></i><span>Volver a administración</span>
+                </a>
+                <?php endif; ?>
+            <?php elseif ($entornoPruebasLocal && $usuario['rol'] === 'administrador'): ?>
                 <span class="menu-titulo mt-3">Desarrollo local</span>
                 <a class="menu-link" href="/__pruebas">
                     <i class="bi bi-tools" aria-hidden="true"></i>
@@ -193,10 +204,10 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
         </header>
 
         <main class="content" id="contenido" tabindex="-1">
-            <?php if ($sesionDePrueba): ?>
+            <?php if ($sesionDePrueba || modoPruebasActivo()): ?>
                 <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="status">
                     <i class="bi bi-tools" aria-hidden="true"></i>
-                    <span><strong>Modo de pruebas activo</strong> · Perfil: <?= escapar($rolVisible) ?> · Los cambios se guardan en la base local.</span>
+                    <span><strong>Modo de pruebas activo</strong> · Perfil: <?= escapar($rolVisible) ?> · Los cambios se guardan en la base de pruebas.</span>
                 </div>
             <?php endif; ?>
             <div class="page-header">

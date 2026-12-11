@@ -19,6 +19,10 @@ const IA_TIPOS = TIPOS_PREGUNTA + ['mixto' => 'Mixto'];
 /** Mensaje de error si la IA no está configurada; null si está lista. */
 function iaErrorConfiguracion(): ?string
 {
+    global $config;
+    if (modoPruebasActivo() && ($config['pruebas_permitir_ia'] ?? false) !== true) {
+        return 'Gemini está desactivado en pruebas para proteger la cuota real.';
+    }
     if (!defined('GEMINI_API_KEY') || !defined('GEMINI_MODELO')) {
         return 'Falta la configuración de la IA. Copia config/config.ejemplo.php como config/config.php.';
     }
