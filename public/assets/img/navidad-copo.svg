@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g stroke="#93DBFF" stroke-width="4" stroke-linecap="round" fill="none">
+    <g id="rama">
+      <path d="M32 32V5 M24 12L32 20L40 12 M27 5L32 10L37 5"/>
+    </g>
+    <use href="#rama" transform="rotate(60 32 32)"/>
+    <use href="#rama" transform="rotate(120 32 32)"/>
+    <use href="#rama" transform="rotate(180 32 32)"/>
+    <use href="#rama" transform="rotate(240 32 32)"/>
+    <use href="#rama" transform="rotate(300 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="4" fill="#E0F7FF"/>
+</svg>

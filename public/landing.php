@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plataforma de Evaluaciones - SENA</title>
-    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
-    <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+
+
     <link rel="apple-touch-icon" href="assets/img/logo-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -438,7 +438,9 @@
     <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
     <script src="/assets/js/pwa.js?v=10.1" defer></script>
     <meta name="theme-color" content="#1E3A8A">
-</head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=11.2">
+<script src="/assets/js/navidad.js?v=11.2" defer></script>
+<link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
 <body class="landing-page">
     <!-- Header -->
     <header>
@@ -652,24 +654,24 @@
         const mintTexture = createCanvasTexture('#d1ffca', 'concrete');
 
         const materials = [
-            new THREE.MeshPhongMaterial({ 
+            new THREE.MeshPhongMaterial({
                 map: concreteTexture,
                 color: 0xc6c6c6,
                 shininess: 30,
                 side: THREE.DoubleSide
             }),
-            new THREE.MeshPhongMaterial({ 
+            new THREE.MeshPhongMaterial({
                 map: woodTexture,
                 color: 0x8b6f47,
                 shininess: 20,
                 side: THREE.DoubleSide
             }),
-            new THREE.MeshPhongMaterial({ 
+            new THREE.MeshPhongMaterial({
                 color: 0xd1ffca,
                 shininess: 40,
                 side: THREE.DoubleSide
             }),
-            new THREE.MeshPhongMaterial({ 
+            new THREE.MeshPhongMaterial({
                 color: 0x000000,
                 shininess: 25,
                 side: THREE.DoubleSide

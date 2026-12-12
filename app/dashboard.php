@@ -91,8 +91,8 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1E3A8A">
     <title><?= escapar($titulo) ?> - Evaluaciones</title>
-    <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
-    <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+
+
     <link rel="apple-touch-icon" href="../assets/img/logo-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,7 +110,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
     <script src="/assets/js/pwa.js?v=10.1" defer></script>
-</head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=11.2"><script src="/assets/js/navidad.js?v=11.2" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
 <body>
 <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 100" href="#contenido">Saltar al contenido</a>
 <div class="app">

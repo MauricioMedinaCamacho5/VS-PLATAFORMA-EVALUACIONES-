@@ -37,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1E3A8A">
     <title>Modo de pruebas | EvaluaEdu</title>
-    <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
-    <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+
+
     <link rel="apple-touch-icon" href="/assets/img/logo-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .test-note { font-size: .85rem; line-height: 1.55; margin-top: 1.25rem; }
     </style>
     <script src="/assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
-</head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=11.2"><script src="/assets/js/navidad.js?v=11.2" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
 <body class="auth-page">
 <main class="auth">
     <section class="auth-hero" aria-labelledby="welcome-title">

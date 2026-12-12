@@ -13,13 +13,13 @@ header('Referrer-Policy: no-referrer');
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#1E3A8A">
     <title>Restablecer contraseña · Evaluaciones</title>
-    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="assets/css/estilos.css" rel="stylesheet">
     <script src="assets/js/auth-ui.js" defer></script>
     <script src="assets/js/recuperacion.js" defer></script>
-</head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=11.2"><script src="/assets/js/navidad.js?v=11.2" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
 <body>
 <main class="auth">
     <section class="auth-hero" aria-labelledby="welcome-title">
