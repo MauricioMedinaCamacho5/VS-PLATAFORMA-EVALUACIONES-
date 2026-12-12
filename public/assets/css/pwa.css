@@ -1,0 +1,9 @@
+/* EvaluaEdu V10: instalación y ajustes exclusivos de la app. */
+[data-pwa-install][hidden], #pwa-install-help[hidden] { display: none !important; }
+.pwa-install { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .7rem 1.15rem; border: 1px solid #1e3a8a; border-radius: 12px; background: #1e3a8a; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+.pwa-install:hover { background: #2549a5; }
+.pwa-install:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+.pwa-install-help { max-width: 36rem; margin: .75rem auto; padding: .8rem 1rem; border-radius: 12px; background: #eff6ff; color: #172554; font-size: .9rem; line-height: 1.5; }
+.pwa-install-area { text-align: center; margin: 1rem 0; }
+@media (max-width: 575.98px) { .pwa-install-area .pwa-install { max-width: 100%; } }
+@media (display-mode: standalone) { .pwa-install-area { display: none; } }

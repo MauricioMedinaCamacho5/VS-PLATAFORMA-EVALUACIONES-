@@ -106,6 +106,11 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <?php foreach ($scripts ?? [] as $script): ?>
         <script src="<?= escapar($script) ?>" defer></script>
     <?php endforeach; ?>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
+    <link rel="stylesheet" href="/assets/css/pwa.css?v=10">
+    <script src="/assets/js/pwa.js?v=10" defer></script>
 </head>
 <body>
 <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 100" href="#contenido">Saltar al contenido</a>
