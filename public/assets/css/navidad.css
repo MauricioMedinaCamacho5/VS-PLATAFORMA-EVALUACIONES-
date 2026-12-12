@@ -17,7 +17,7 @@
     position: relative;
 }
 
-.landing-page header .logo::after {
+.navidad-logo-activo .landing-page header .logo::after {
     content: "";
     position: absolute;
     top: -7px;
@@ -36,7 +36,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .landing-page header .logo::after {
+    .navidad-logo-activo .landing-page header .logo::after {
         animation: none;
     }
 }
@@ -111,5 +111,38 @@
     .navidad-pinos {
         width: 140px;
         opacity: .75;
+    }
+}
+/* Personalizacion V12 */
+
+
+
+
+
+#personalizacion-preview h3 {
+    color: #ffffff !important;
+}
+
+#personalizacion-preview p {
+    color: #dbeafe !important;
+}
+
+#cantidad-valor {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #ede9fe;
+    color: #6d28d9 !important;
+    font-weight: 700;
+}
+
+#preview-copo {
+    animation: navidad-copo-giro 16s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #preview-copo {
+        animation: none;
     }
 }

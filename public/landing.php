@@ -438,8 +438,8 @@
     <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
     <script src="/assets/js/pwa.js?v=10.1" defer></script>
     <meta name="theme-color" content="#1E3A8A">
-<link rel="stylesheet" href="/assets/css/navidad.css?v=11.2">
-<script src="/assets/js/navidad.js?v=11.2" defer></script>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=12">
+<script src="/assets/js/navidad.js?v=12" defer></script>
 <link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
 <body class="landing-page">
     <!-- Header -->
