@@ -1,0 +1,878 @@
+﻿/* EvaluaEdu V13 - Estilos exclusivos para celulares */
+
+.v13-brand,
+.v13-avatar,
+.v13-role,
+.v13-bottom-nav,
+.v13-mobile-logout {
+    display: none;
+}
+
+@media screen and (max-width: 767.98px) {
+
+    .app .main {
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    .app .topbar {
+        display: grid !important;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 16px 12px;
+        padding: 18px 16px 22px;
+        height: auto;
+        background: linear-gradient(135deg, #171321, #32245d, #422779);
+        color: #fff;
+        border: 0;
+    }
+
+    .app .topbar .menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        color: #fff;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .app .topbar-actions {
+        display: none !important;
+    }
+
+    .v13-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        font-size: 19px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .v13-brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .v13-avatar {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #55349a;
+        border: 2px solid #fff;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .app .topbar-greeting {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .app .greeting-label {
+        font-size: 13px;
+        color: #ddd5ed;
+    }
+
+    .app .greeting-name {
+        font-size: 17px;
+        line-height: 1.4;
+        color: #fff;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .v13-role {
+        display: inline-flex;
+        align-self: flex-start;
+        padding: 5px 12px;
+        margin-top: 5px;
+        border-radius: 20px;
+        font-size: 12px;
+        background: rgba(255,255,255,.13);
+        color: #fff;
+    }
+
+    .app .content {
+        min-width: 0;
+        padding: 16px 14px 100px;
+        padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app .page-header {
+        padding: 20px 18px;
+        border-radius: 20px;
+        margin-bottom: 16px;
+    }
+
+    .app .page-header h1 {
+        font-size: clamp(21px, 5.5vw, 27px);
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .app .page-subtitle {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .v13-bottom-nav {
+        display: flex;
+        align-items: stretch;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1000;
+        padding: 8px 6px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        background: #fff;
+        border-top: 1px solid #e8e5ef;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -5px 25px rgba(25,15,50,.08);
+    }
+
+    .v13-bottom-nav a {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 2px;
+        border-radius: 14px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 10px;
+        line-height: 1.3;
+        color: #4b4656;
+    }
+
+    .v13-bottom-nav a i {
+        font-size: 21px;
+    }
+
+    .v13-bottom-nav a.active {
+        color: #fff;
+        background: linear-gradient(135deg, #6333c5, #39216f);
+    }
+
+    .v13-mobile-logout {
+        display: block;
+        margin-top: 12px;
+    }
+
+    .v13-mobile-logout button {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 12px;
+        color: #fff;
+        background: transparent;
+    }
+
+    body.menu-abierto .v13-bottom-nav {
+        visibility: hidden;
+    }
+
+    .app .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .app .card-title-ui {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
+
+    .app .form-control,
+    .app .form-select {
+        font-size: 16px;
+        max-width: 100%;
+    }
+
+    dialog.confirmacion {
+        max-width: calc(100% - 24px);
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+}
+
+
+/* V13 - Resumen compacto para celulares */
+
+@media screen and (max-width: 767.98px) {
+
+    .content section[aria-label="Resumen"] > .row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .content section[aria-label="Resumen"] > .row > div {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .content section[aria-label="Resumen"] .stat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px 5px;
+        border-radius: 16px;
+        height: 100%;
+    }
+
+    .content section[aria-label="Resumen"] .stat-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: 18px;
+        margin: 0 auto;
+    }
+
+    .content section[aria-label="Resumen"] .stat-value {
+        display: block;
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .content section[aria-label="Resumen"] .stat-label {
+        display: block;
+        font-size: 10px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .v13-brand img {
+        flex-shrink: 0;
+    }
+
+    .app .topbar {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .topbar .menu-toggle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .v13-brand {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .v13-avatar {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .app .topbar-greeting {
+        grid-row: 2;
+    }
+
+    .app .sidebar {
+        width: 85vw;
+        max-width: 320px;
+        height: 100vh;
+        height: 100dvh;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .v13-mobile-logout {
+        flex-shrink: 0;
+    }
+}
+
+
+/* V13 - Resumen compacto para celulares */
+
+@media screen and (max-width: 767.98px) {
+
+    .content section[aria-label="Resumen"] > .row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .content section[aria-label="Resumen"] > .row > div {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .content section[aria-label="Resumen"] .stat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px 5px;
+        border-radius: 16px;
+        height: 100%;
+    }
+
+    .content section[aria-label="Resumen"] .stat-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: 18px;
+        margin: 0 auto;
+    }
+
+    .content section[aria-label="Resumen"] .stat-value {
+        display: block;
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .content section[aria-label="Resumen"] .stat-label {
+        display: block;
+        font-size: 10px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .v13-brand img {
+        flex-shrink: 0;
+    }
+
+    .app .topbar {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .topbar .menu-toggle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .v13-brand {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .v13-avatar {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .app .topbar-greeting {
+        grid-row: 2;
+    }
+
+    .app .sidebar {
+        width: 85vw;
+        max-width: 320px;
+        height: 100vh;
+        height: 100dvh;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .v13-mobile-logout {
+        flex-shrink: 0;
+    }
+}
+
+
+/* V13 - Resumen compacto para celulares */
+
+@media screen and (max-width: 767.98px) {
+
+    .content section[aria-label="Resumen"] > .row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .content section[aria-label="Resumen"] > .row > div {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .content section[aria-label="Resumen"] .stat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px 5px;
+        border-radius: 16px;
+        height: 100%;
+    }
+
+    .content section[aria-label="Resumen"] .stat-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: 18px;
+        margin: 0 auto;
+    }
+
+    .content section[aria-label="Resumen"] .stat-value {
+        display: block;
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .content section[aria-label="Resumen"] .stat-label {
+        display: block;
+        font-size: 10px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .v13-brand img {
+        flex-shrink: 0;
+    }
+
+    .app .topbar {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .topbar .menu-toggle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .v13-brand {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .v13-avatar {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .app .topbar-greeting {
+        grid-row: 2;
+    }
+
+    .app .sidebar {
+        width: 85vw;
+        max-width: 320px;
+        height: 100vh;
+        height: 100dvh;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .v13-mobile-logout {
+        flex-shrink: 0;
+    }
+}
+
+
+/* V13 - Resumen compacto para celulares */
+
+@media screen and (max-width: 767.98px) {
+
+    .content section[aria-label="Resumen"] > .row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .content section[aria-label="Resumen"] > .row > div {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .content section[aria-label="Resumen"] .stat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px 5px;
+        border-radius: 16px;
+        height: 100%;
+    }
+
+    .content section[aria-label="Resumen"] .stat-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        font-size: 18px;
+        margin: 0 auto;
+    }
+
+    .content section[aria-label="Resumen"] .stat-value {
+        display: block;
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .content section[aria-label="Resumen"] .stat-label {
+        display: block;
+        font-size: 10px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .v13-brand img {
+        flex-shrink: 0;
+    }
+
+    .app .topbar {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .topbar .menu-toggle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .v13-brand {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .v13-avatar {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .app .topbar-greeting {
+        grid-row: 2;
+    }
+
+    .app .sidebar {
+        width: 85vw;
+        max-width: 320px;
+        height: 100vh;
+        height: 100dvh;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .v13-mobile-logout {
+        flex-shrink: 0;
+    }
+}
+
+
+/* V13 - Panel inferior de opciones adicionales */
+
+@media screen and (max-width: 767.98px) {
+
+    .app .topbar {
+        grid-template-columns: minmax(0, 1fr) 44px;
+    }
+
+    .app .topbar .menu-toggle {
+        display: none !important;
+    }
+
+    .v13-brand {
+        grid-column: 1;
+    }
+
+    .v13-avatar {
+        grid-column: 2;
+    }
+
+    .v13-bottom-nav button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 2px;
+        border: 0;
+        border-radius: 14px;
+        background: transparent;
+        color: #4b4656;
+        font-family: inherit;
+        font-size: 10px;
+    }
+
+    .v13-bottom-nav button i {
+        font-size: 23px;
+    }
+
+    .app .sidebar {
+        position: fixed !important;
+        inset: auto 0 0 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: 82vh;
+        max-height: 82dvh;
+        border-radius: 26px 26px 0 0;
+        padding: 22px 20px;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(110%) !important;
+        visibility: hidden;
+        transition: transform .28s ease, visibility .28s;
+        overflow-y: auto;
+        z-index: 1050;
+    }
+
+    body.menu-abierto .app .sidebar {
+        transform: translateY(0) !important;
+        visibility: visible;
+    }
+
+    .app .sidebar-backdrop {
+        z-index: 1040;
+    }
+
+    .app .sidebar .sidebar-brand {
+        display: none;
+    }
+
+    .app .sidebar::before {
+        content: "Mas opciones";
+        display: block;
+        color: #fff;
+        font-size: 21px;
+        font-weight: 700;
+        padding: 8px 48px 12px 0;
+    }
+
+    .app .sidebar .menu-link[data-v13-primary="1"] {
+        display: none;
+    }
+
+    .app .sidebar .menu {
+        flex: 0 1 auto;
+        min-height: 0;
+    }
+
+    .app .sidebar .menu > .menu-titulo:first-child {
+        display: none;
+    }
+
+    .app .sidebar .sidebar-user {
+        margin-top: 12px;
+    }
+
+    .app .sidebar .sidebar-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        top: 20px;
+        right: 20px;
+    }
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+    .app .sidebar {
+        transition: none;
+    }
+}
+
+
+/* V13 - Adaptacion general de componentes moviles */
+
+@media screen and (max-width: 767.98px) {
+
+    .app .content > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .content .card-ui,
+    .app .content .info-card {
+        min-width: 0;
+        max-width: 100%;
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    .app .content .btn {
+        min-height: 44px;
+        max-width: 100%;
+        white-space: normal;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .app .content .form-control,
+    .app .content .form-select {
+        min-height: 44px;
+        width: 100%;
+        font-size: 16px;
+        border-radius: 12px;
+    }
+
+    .app .content textarea.form-control {
+        min-height: 110px;
+    }
+
+    .app .content .edu-select-wrapper {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .content .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .app .content .table-responsive {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .app .content .table-ui {
+        font-size: 13px;
+    }
+
+    .app .content .table-ui td,
+    .app .content .table-ui th {
+        padding: 10px 8px;
+    }
+
+    .app .content .titulo-evaluacion {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .app .content .user-card {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .app .content .user-card-info {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .app .content .user-card-info h2,
+    .app .content .user-card-info p {
+        overflow-wrap: anywhere;
+    }
+
+    .app .content .role-form {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .app .content .role-form .btn {
+        width: 100%;
+    }
+
+    .app .content .pagination-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .app .content img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .app .content .empty-state {
+        padding: 24px 16px;
+    }
+
+    .app .content .empty-state h2 {
+        font-size: 19px;
+    }
+
+    .app .content .empty-state p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .modal-dialog {
+        margin: 12px;
+        max-width: calc(100% - 24px);
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .modal-footer .btn {
+        min-height: 44px;
+    }
+
+    dialog.confirmacion {
+        width: calc(100% - 24px);
+        max-height: 85vh;
+        max-height: 85dvh;
+        overflow-y: auto;
+        border-radius: 20px;
+    }
+
+    .confirmacion-acciones {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .confirmacion-acciones button {
+        flex: 1 1 120px;
+        min-height: 44px;
+    }
+
+    .app .content section[aria-label="Resumen"] .stat-card {
+        padding: 12px 5px;
+    }
+
+    .app .content section[aria-label="Resumen"] .stat-label {
+        font-size: 11px;
+    }
+}
+

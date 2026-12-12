@@ -101,7 +101,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../assets/css/estilos.css?v=evaluaedu-usuarios-v6" rel="stylesheet">
-    <script src="../assets/js/panel.js" defer></script>
+    <script src="../assets/js/panel.js?v=13.1" defer></script>
     <script src="../assets/js/confirmacion.js" defer></script>
     <script src="../assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
     <?php foreach ($scripts ?? [] as $script): ?>
@@ -111,7 +111,8 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
     <script src="/assets/js/pwa.js?v=10.1" defer></script>
-<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"><link rel="stylesheet" href="/assets/css/responsive-v13.css?v=13.2">
+</head>
 <body>
 <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 100" href="#contenido">Saltar al contenido</a>
 <div class="app">
@@ -128,7 +129,7 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
             <span class="menu-titulo">Menú</span>
             <?php foreach ($enlacesMenu as $menuItem): ?>
                 <?php [$menuClave, $menuEnlace, $menuTexto, $menuIcono] = $menuItem; $menuIconoActivo = $menuItem[4] ?? $menuIcono . '-fill'; ?>
-                <a class="menu-link<?= $seccion === $menuClave ? ' active' : '' ?>"<?= $seccion === $menuClave ? ' aria-current="page"' : '' ?> href="<?= escapar($menuEnlace) ?>">
+                <a<?= in_array($menuItem, array_slice($enlacesMenu, 0, 4), true) ? ' data-v13-primary="1"' : '' ?> class="menu-link<?= $seccion === $menuClave ? ' active' : '' ?>"<?= $seccion === $menuClave ? ' aria-current="page"' : '' ?> href="<?= escapar($menuEnlace) ?>">
                     <i class="bi <?= escapar($seccion === $menuClave ? $menuIconoActivo : $menuIcono) ?>" aria-hidden="true"></i>
                     <span><?= escapar($menuTexto) ?></span>
                     <?php if ($menuClave === 'solicitudes_docentes' && $solicitudesDocentesPendientes > 0): ?>
@@ -177,7 +178,14 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
                 </span>
             </span>
         </a>
-    </aside>
+            <form class="v13-mobile-logout" action="../logout.php" method="post">
+            <input type="hidden" name="csrf" value="<?= escapar(csrfToken()) ?>">
+            <button type="submit">
+                <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                Cerrar sesi&oacute;n
+            </button>
+        </form>
+</aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 
     <div class="main">
@@ -185,9 +193,18 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
             <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
-            <div class="topbar-greeting">
+                        <div class="v13-brand">
+                <img src="/assets/img/logo-claro.svg" alt="">
+                <span>EvaluaEdu</span>
+            </div>
+
+            <a class="v13-avatar" href="perfil.php" aria-label="Mi perfil">
+                <?= escapar(iniciales($usuario['nombre'])) ?>
+            </a>
+<div class="topbar-greeting">
                 <span class="greeting-label" id="greeting"><?= escapar($saludo) ?></span>
                 <span class="greeting-name"><?= escapar($usuario['nombre']) ?></span>
+                <span class="v13-role"><?= escapar($rolVisible) ?></span>
             </div>
             <div class="topbar-actions">
                 <span class="topbar-date">
@@ -310,6 +327,46 @@ $fechaHoy = ucfirst($dias[(int)$ahora->format('w')]) . ', ' . $ahora->format('j'
         </main>
     </div>
 </div>
+<nav class="v13-bottom-nav" aria-label="Navegacion movil">
+
+    <?php
+    $etiquetasMoviles = [
+        'inicio' => 'Inicio',
+        'usuarios' => 'Usuarios',
+        'solicitudes_docentes' => 'Solicitudes',
+        'clases' => 'Clases',
+        'personalizacion' => 'Diseno',
+        'banco' => 'Preguntas',
+        'evaluaciones' => 'Evaluaciones',
+        'resultados' => 'Resultados',
+        'solicitud_docente' => 'Solicitud'
+    ];
+
+    $menuMovil = array_slice($enlacesMenu, 0, 4);
+    ?>
+
+    <?php foreach ($menuMovil as $item): ?>
+        <?php
+        [$claveMovil, $urlMovil, $textoMovil, $iconoMovil] = $item;
+        $activoMovil = $seccion === $claveMovil;
+        ?>
+
+        <a href="<?= escapar($urlMovil) ?>"
+           class="<?= $activoMovil ? 'active' : '' ?>"
+           <?= $activoMovil ? 'aria-current="page"' : '' ?>>
+            <i class="bi <?= escapar($iconoMovil) ?>" aria-hidden="true"></i>
+            <span><?= escapar($etiquetasMoviles[$claveMovil] ?? $textoMovil) ?></span>
+        </a>
+    <?php endforeach; ?>
+
+    <button type="button" id="v13-more"
+        aria-label="Mas opciones"
+        aria-controls="sidebar"
+        aria-expanded="false">
+    <i class="bi bi-three-dots" aria-hidden="true"></i>
+    <span>M&aacute;s</span>
+</button>
+</nav>
 <dialog class="confirmacion" id="dialogo-confirmacion" aria-labelledby="confirmacion-titulo" aria-describedby="confirmacion-mensaje">
     <div class="confirmacion-icono" aria-hidden="true">!</div>
     <h2 id="confirmacion-titulo">Confirmar acción</h2>

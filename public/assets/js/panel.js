@@ -4,6 +4,9 @@
 (() => {
     const body = document.body;
     const toggle = document.getElementById('menu-toggle');
+    const moreButton = document.getElementById('v13-more');
+    const phone = window.matchMedia('(max-width: 767.98px)');
+    const activeToggle = () => phone.matches && moreButton ? moreButton : toggle;
     const sidebar = document.getElementById('sidebar');
     const closeButton = document.getElementById('sidebar-close');
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -11,7 +14,7 @@
 
     function setMenu(open, focusTarget) {
         body.classList.toggle('menu-abierto', open);
-        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-expanded', String(open)); moreButton?.setAttribute('aria-expanded', String(open));
         // En celular el menú cerrado no debe recibir foco ni leerse.
         if (mobile.matches) sidebar.toggleAttribute('inert', !open);
         if (focusTarget) focusTarget.focus();
@@ -19,21 +22,27 @@
 
     function syncWithViewport() {
         body.classList.remove('menu-abierto');
-        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-expanded', 'false'); moreButton?.setAttribute('aria-expanded', 'false');
         sidebar.toggleAttribute('inert', mobile.matches);
     }
 
     if (toggle && sidebar) {
         syncWithViewport();
         mobile.addEventListener('change', syncWithViewport);
+        phone.addEventListener('change', syncWithViewport);
+
+        moreButton?.addEventListener('click', () => {
+            const open = !body.classList.contains('menu-abierto');
+            setMenu(open, open ? closeButton : moreButton);
+        });
         toggle.addEventListener('click', () => {
             const open = !body.classList.contains('menu-abierto');
             setMenu(open, open ? (sidebar.querySelector('.menu-link[href]') || closeButton) : null);
         });
-        closeButton?.addEventListener('click', () => setMenu(false, toggle));
-        backdrop?.addEventListener('click', () => setMenu(false, toggle));
+        closeButton?.addEventListener('click', () => setMenu(false, activeToggle()));
+        backdrop?.addEventListener('click', () => setMenu(false, activeToggle()));
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && body.classList.contains('menu-abierto')) setMenu(false, toggle);
+            if (event.key === 'Escape' && body.classList.contains('menu-abierto')) setMenu(false, activeToggle());
         });
     }
 
