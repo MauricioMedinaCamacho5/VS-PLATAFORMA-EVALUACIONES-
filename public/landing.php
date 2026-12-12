@@ -436,8 +436,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="EvaluaEdu">
-    <link rel="stylesheet" href="/assets/css/pwa.css?v=10">
-    <script src="/assets/js/pwa.js?v=10" defer></script>
+    <script src="/assets/js/pwa.js?v=10.1" defer></script>
     <meta name="theme-color" content="#1E3A8A">
 </head>
 <body class="landing-page">
@@ -461,9 +460,7 @@
             <div class="hero-buttons">
                 <a href="login.html" class="btn-hero btn-primary">Ingresar</a>
                 <a href="login.html?registrar=1" class="btn-hero btn-secondary">Crear cuenta</a>
-                <button type="button" class="pwa-install" data-pwa-install hidden><i class="bi bi-download" aria-hidden="true"></i> Instalar EvaluaEdu</button>
             </div>
-            <p class="pwa-install-help" id="pwa-install-help" role="status" hidden></p>
         </div>
     </section>
 
