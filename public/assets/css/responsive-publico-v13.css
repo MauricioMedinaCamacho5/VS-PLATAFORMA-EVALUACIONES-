@@ -1,0 +1,343 @@
+﻿/* EvaluaEdu V13.2 - Interfaces publicas responsive */
+
+@media screen and (max-width: 767.98px) {
+
+    /* PAGINA PRINCIPAL */
+
+    body.landing-page {
+        width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .landing-page header {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: 70px;
+        padding: 16px;
+    }
+
+    .landing-page .header-content {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .landing-page header .logo {
+        max-width: 100%;
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .landing-page header .logo img {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+    }
+
+    .landing-page .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        height: auto;
+        margin-top: 0;
+        padding: 28px 20px;
+        gap: 20px;
+    }
+
+    .landing-page .hero-content {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .landing-page .hero h1 {
+        font-size: clamp(32px, 9vw, 48px);
+        line-height: 1.05;
+        letter-spacing: -1px;
+        overflow-wrap: anywhere;
+    }
+
+    .landing-page .hero p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .landing-page #canvas-container {
+        position: relative;
+        inset: auto;
+        order: 2;
+        width: 100%;
+        height: 260px;
+        min-height: 200px;
+        max-width: 100%;
+        pointer-events: none;
+    }
+
+    .landing-page #canvas-container canvas {
+        display: block;
+        max-width: 100%;
+    }
+
+    .landing-page .hero-buttons,
+    .landing-page .final-cta-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .landing-page .btn-hero,
+    .landing-page .btn-admin {
+        width: 100%;
+        max-width: 100%;
+        min-height: 46px;
+        padding: 14px 18px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .landing-page .features {
+        width: 100%;
+        max-width: 100%;
+        padding: 24px 16px;
+        margin: 20px auto;
+    }
+
+    .landing-page .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .landing-page .feature-card {
+        min-width: 0;
+        width: 100%;
+        padding: 24px 20px;
+    }
+
+    .landing-page .features h2,
+    .landing-page .showcase h2,
+    .landing-page .final-cta h2 {
+        font-size: clamp(27px, 7vw, 38px);
+        line-height: 1.15;
+        letter-spacing: -.5px;
+    }
+
+    .landing-page .showcase {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 32px 16px;
+    }
+
+    .landing-page .platform-preview,
+    .landing-page .preview-window,
+    .landing-page .preview-content {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .landing-page .preview-layout,
+    .landing-page .preview-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-page .preview-recent > div {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .landing-page .final-cta {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 16px;
+        padding: 24px 20px;
+    }
+
+    /* INICIO DE SESION Y REGISTRO */
+
+    body.auth-page,
+    body.auth-admin {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .auth {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .auth .auth-hero {
+        width: 100%;
+        min-width: 0;
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 24px 20px;
+        gap: 18px;
+    }
+
+    .auth .auth-hero h1 {
+        font-size: clamp(26px, 7vw, 36px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .auth .auth-hero .lead {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .auth .auth-features {
+        gap: 10px;
+        padding-left: 0;
+    }
+
+    .auth .auth-features li {
+        min-width: 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .auth .auth-side {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        padding: 24px 14px;
+        overflow: visible !important;
+    }
+
+    .auth .auth-card {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 24px 18px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    .auth .auth-tabs {
+        display: flex;
+        width: 100%;
+        gap: 6px;
+    }
+
+    .auth .auth-tabs .tab {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 8px;
+        white-space: normal;
+        font-size: 13px;
+    }
+
+    .auth .form-control,
+    .auth .form-select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .auth .password-field {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .auth .btn-submit {
+        width: 100%;
+        min-height: 46px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .auth .teacher-location-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth .teacher-registration-fields,
+    .auth .privacy-box,
+    .auth .edu-select-wrapper {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .auth .institution-suggestions {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .auth .auth-home,
+    .auth .auth-side-footer {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .back-link {
+        position: relative !important;
+        inset: auto !important;
+        margin: 12px 16px;
+    }
+
+    /* CONFIRMACIONES Y AVISOS */
+
+    dialog.teacher-consent-dialog {
+        width: calc(100% - 24px);
+        max-width: calc(100% - 24px);
+        max-height: 85vh;
+        max-height: 85dvh;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .teacher-consent-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .teacher-consent-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .teacher-consent-actions .btn {
+        width: 100%;
+        min-height: 44px;
+        white-space: normal;
+    }
+
+    .teacher-verify-page {
+        width: 100%;
+        min-width: 0;
+        padding: 20px 14px;
+    }
+
+    .teacher-verify-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 24px 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .teacher-verify-card .btn {
+        width: 100%;
+        min-height: 44px;
+        white-space: normal;
+    }
+}

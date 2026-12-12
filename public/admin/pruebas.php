@@ -54,7 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .test-note { font-size: .85rem; line-height: 1.55; margin-top: 1.25rem; }
     </style>
     <script src="/assets/js/custom-select.js?v=evaluaedu-select-menu-20261204" defer></script>
-<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"><link rel="stylesheet" href="/assets/css/responsive-publico-v13.css?v=13.4">
+</head>
 <body class="auth-page">
 <main class="auth">
     <section class="auth-hero" aria-labelledby="welcome-title">

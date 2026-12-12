@@ -19,7 +19,8 @@ header('Referrer-Policy: no-referrer');
     <link href="assets/css/estilos.css" rel="stylesheet">
     <script src="assets/js/auth-ui.js" defer></script>
     <script src="assets/js/recuperacion.js" defer></script>
-<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"></head>
+<link rel="stylesheet" href="/assets/css/navidad.css?v=12"><script src="/assets/js/navidad.js?v=12" defer></script><link rel="icon" type="image/svg+xml" href="/assets/img/navidad-copo.svg?v=11.2"><link rel="stylesheet" href="/assets/css/responsive-publico-v13.css?v=13.4">
+</head>
 <body>
 <main class="auth">
     <section class="auth-hero" aria-labelledby="welcome-title">
